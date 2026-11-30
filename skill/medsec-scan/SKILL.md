@@ -82,7 +82,7 @@ $MS run [--target ...] [--stack ...] [--domains ...]
 |---|---|
 | "MS-xxxxxxxx 조치해줘" | `prompts/fix.md` 를 따른다: 발견·조치가이드 확인 → diff 제시 → 승인 → 적용 → 해당 영역 재진단 → `ai-review.md` 에 기록 |
 | "조치가이드 보여줘 (MS-xxxx)" | 발견의 `guide` 값으로 `guides/<항목ID>.md` 를 읽어 해당 코드에 맞게 설명 |
-| "취약점 DB 받아줘" / "오프라인으로 진단해줘" | `$MS osv-db update --dir <폴더> [--ecosystems npm,PyPI]` 로 OSV DB 를 받고(`status` 로 기준 시각 확인), 진단은 `MEDSEC_OSV_DB=<폴더> $MS run`. 보고서에 DB 기준 시각이 기록되고, 7일보다 오래됐거나 필요한 생태계가 없으면 경고가 나온다(README 5-1) |
+| "취약점 DB 받아줘" / "오프라인으로 진단해줘" | `$MS osv-db update --dir <폴더> [--ecosystems npm,PyPI]` 로 OSV DB 를 받고(`status` 로 기준 시각 확인), 진단은 `MEDSEC_OSV_DB=<폴더> $MS run`. 보고서에 DB 기준 시각이 기록되고, 7일보다 오래됐거나 필요한 생태계가 없으면 경고가 나온다(README 5-3). 인터넷이 전혀 없는 환경은 README 5-4(도구·DB 반입 후 명령줄 실행) |
 | "도구 유효성 확인해줘" | `$MS validate` — 규칙별 시험 결과(식약처 제14조 근거). 결과: `.medsec/validate/validate-report.json` |
 | "이행점검 해줘" | 이행점검 자동 대조(verify)는 다음 버전(P2) 기능이다. 지금은 재진단(`run`)을 실행하고, 이전 회차 `findings.json` 과 발견 ID 를 비교해 사라진 것·남은 것·새로 생긴 것을 알려준다 |
 | "설계 보안 점검표 도와줘" | 조치관리대장.xlsx '2.행안부69 판정' 시트의 '설계 점검표' 20개 항목 질문(비고 열)을 하나씩 확인하며, '수동 점검 결과' 칸에 적을 답변 작성을 돕는다 |
@@ -102,5 +102,5 @@ $MS run [--target ...] [--stack ...] [--domains ...]
 
 ## 문제 해결
 - `Permission denied` → `bash .claude/skills/medsec-scan/bin/medsec-scan ...` 처럼 bash 로 실행
-- OSV 접속 불가 경고 → 회사망에서 `api.osv.dev` 가 막힌 경우. npm 구성요소는 자동으로 npm 레지스트리 취약점 조회로 대체되며, 그 외 생태계는 미점검으로 표시된다
+- OSV 접속 불가 경고 → 회사망에서 `api.osv.dev` 가 막힌 경우. npm 구성요소는 자동으로 npm 레지스트리 취약점 조회로 대체되며, 그 외 생태계는 미점검으로 표시된다. 오프라인 DB(README 5-3)를 안내한다
 - 도구 버전 미고정 → `install-tools.sh` 로 설치한 고정 버전을 쓰지 않고 PATH 의 다른 버전을 쓰는 상태. 증적 재현성을 위해 고정 버전 설치를 권한다

@@ -18,6 +18,8 @@
 
 **준비물**: [Claude Code](https://claude.com/claude-code), `python3` 3.9 이상, `git`, `curl`, `unzip`
 
+**인터넷**: 도구 설치 때 `github.com`, 구성요소 취약점 조회에 `api.osv.dev` 를 씁니다. 막혀 있거나 인터넷이 전혀 없는 환경(폐쇄망)에서도 쓸 수 있습니다 → [사용 설명서 5장](skill/medsec-scan/README.md#5-인터넷-환경별-사용)
+
 ```bash
 # 1) 내려받기 — 아무 폴더에 한 번 (브라우저: [Code] → [Download ZIP] 도 가능)
 git clone https://github.com/dumbow40/medsec-scan.git ~/tools/medsec-scan
@@ -59,8 +61,9 @@ Claude Code 프롬프트에 입력합니다.
 - 2장: 프롬프트 작성법
 - 3장: 명령줄 사용
 - 4장: 결과물
-- 5장: CI·오프라인 DB
-- 6장: 문제 해결
+- 5장: 인터넷 환경별 사용(`api.osv.dev` 차단, 오프라인 DB, 폐쇄망)
+- 6장: CI
+- 7장: 문제 해결
 
 ### 먼저 샘플로 해 보기
 이 저장소의 `tests/fixtures/medapp-sample` 은 취약점을 일부러 넣은 가상의 프로젝트입니다(React+Vite 프론트 / NestJS+Prisma 백엔드, 가짜 비밀값). 이 폴더를 복사해 위 2)~4)를 그대로 해 보면 결과물을 미리 확인할 수 있습니다.

@@ -17,7 +17,7 @@
 |---|---|
 | 운영체제 | macOS 또는 Linux. **Windows 는 WSL(Ubuntu)** 안에서 사용합니다(프로젝트도 WSL 안에 두는 것을 권장) |
 | 프로그램 | [Claude Code](https://claude.com/claude-code)(설치·로그인), `python3` 3.9 이상, `git`, `curl`, `unzip` |
-| 인터넷 | `github.com`(진단 도구 설치, 한 번), `api.osv.dev`(구성요소 취약점 조회 — 막혀 있으면 [5-1 오프라인 DB](#5-1-인터넷이-막힌-곳--오프라인-취약점-db)) |
+| 인터넷 | `github.com`(진단 도구 설치, 한 번), `api.osv.dev`(구성요소 취약점 조회). 막혀 있거나 인터넷이 전혀 없어도 쓸 수 있습니다 → [5장 인터넷 환경별 사용](#5-인터넷-환경별-사용) |
 
 ### 1-1. 내려받기 — 아무 폴더에 한 번
 진단할 프로젝트와 **다른 곳**(예: `~/tools`)에 받습니다. 이 저장소 전체가 아니라 그 안의 **`skill/medsec-scan` 폴더만** 각 프로젝트에 복사해 씁니다.
@@ -112,7 +112,7 @@ claude
 | 구성요소 업그레이드 | `MS-b907b024 조치해줘` (구성요소 묶음 ID — 패키지 업그레이드 안내·수정) |
 | 조치 후 다시 확인 | `다시 진단해서 지난번과 비교해줘` (사라진·남은·새로 생긴 발견) |
 | 설계단계 점검표 | `설계 보안 점검표 작성 도와줘` |
-| 인터넷이 막힌 곳 | `취약점 DB 받아줘` · `오프라인 DB 로 진단해줘` (5-1) |
+| 인터넷이 막힌 곳 | `취약점 DB 받아줘` · `오프라인 DB 로 진단해줘` (5장) |
 | 도구 유효성 확인 | `도구 유효성 확인해줘` (식약처 고시 제14조 근거) |
 | 지원 언어 | `지원 언어 알려줘` |
 
@@ -158,21 +158,44 @@ $MS profiles                                 # 지원 언어·프레임워크
 
 ---
 
-## 5. CI/CD
+## 5. 인터넷 환경별 사용
 
-진단 이미지 `ghcr.io/dumbow40/medsec-scan` 을 digest 로 고정해 실행합니다(공개 이미지, 토큰 불필요).
+### 5-0. 무엇이 인터넷을 쓰나
+| 용도 | 접속 대상 | 언제 | 안 되면 |
+|---|---|---|---|
+| 진단 도구 설치 | `github.com` | 컴퓨터마다 처음 한 번 | 인터넷 되는 PC 에서 설치한 도구 폴더를 가져온다(5-4) |
+| 구성요소 취약점 조회 | `api.osv.dev` | 진단할 때마다 | npm 레지스트리로 대체(5-2) 또는 오프라인 DB(5-3) |
+| npm 대체 조회 | `registry.npmjs.org` | `api.osv.dev` 가 막혔을 때 | 오프라인 DB(5-3) |
+| Claude Code | Anthropic 서비스 | Claude Code 로 쓸 때 | 명령줄로 실행(3장) — 진단 결과는 같다 |
 
-> 진단 이미지는 첫 정식 릴리스(v0.1.0) 때 게시됩니다. 그 전에는 1장의 방법으로 PC 에서 실행하세요.
+**나머지 진단(소스코드 정적진단·시크릿·Dockerfile/IaC·AI 보안·SBOM 생성)은 도구가 설치돼 있으면 인터넷 없이 실행됩니다.** Syft 업데이트 확인은 끄고, Checkov 는 내려받기 없이(`--skip-download`) 실행합니다.
 
-- **GitHub Actions**: `ci/github-actions.yml` 을 진단 대상 저장소의 `.github/workflows/medsec-scan.yml` 로 복사
-  - push·PR·매주 월요일 실행, 결과는 Actions 아티팩트로 보관, 빌드를 막지 않음
-- 직접 실행: `docker run --rm -v "$PWD:/work" -w /work ghcr.io/dumbow40/medsec-scan@sha256:<digest> run`
-- GitLab CI·Jenkins 템플릿은 다음 버전(P2)에서 제공합니다.
-- CI 에서는 AI 보조 검토가 기본으로 꺼져 있습니다.
+**접속 확인**(숫자 200·400 등이 나오면 접속됨, 시간 초과·오류면 막힘)
+```bash
+curl -s -o /dev/null -m 10 -w 'api.osv.dev        %{http_code}\n' -X POST https://api.osv.dev/v1/query -d '{}'
+curl -s -o /dev/null -m 10 -w 'registry.npmjs.org %{http_code}\n' https://registry.npmjs.org/
+curl -s -o /dev/null -m 10 -w 'github.com         %{http_code}\n' https://github.com/
+```
 
-### 5-1. 인터넷이 막힌 곳 — 오프라인 취약점 DB
+**어느 경로로 조회했는지**는 진단 요약과 보고서(Excel '1.진단개요', HTML 1절)의 **'구성요소 취약점 출처'** 에 적힙니다.
 
-회사망처럼 `api.osv.dev` 에 접속할 수 없으면, 인터넷이 되는 PC·서버에서 OSV 취약점 DB 를 주기적으로 받아 두고 그 DB 로 진단합니다.
+| 출처 표시 | 뜻 |
+|---|---|
+| `OSV(api.osv.dev)` | 온라인으로 모든 생태계 조회(5-1) |
+| `npm 레지스트리 취약점 조회(GitHub Advisory DB, …)` | `api.osv.dev` 가 막혀 npm 구성요소만 대체 조회. 그 외 생태계는 '미점검' 경고(5-2) |
+| `OSV 오프라인 DB — npm 2026-11-30 20:33 기준` | 받아 둔 DB 로 조회. 기준 시각이 함께 적힘(5-3·5-4) |
+
+### 5-1. `api.osv.dev` 에 접속되는 경우 (기본)
+따로 할 일이 없습니다. 1~2장대로 쓰면 됩니다.
+
+### 5-2. `api.osv.dev` 만 막힌 경우
+- 진단은 그대로 끝까지 실행됩니다. **npm·pnpm·yarn 구성요소는 `registry.npmjs.org` 의 취약점 조회로 자동 대체**합니다(`npm audit` 과 같은 출처인 GitHub Advisory DB).
+- 그 외 생태계(PyPI·Maven·Go 등) 구성요소는 **'미점검'** 으로 보고서에 경고가 남습니다.
+- React·Vite·NestJS 처럼 npm 생태계만 쓰는 프로젝트는 `npm install` 이 되는 환경이면 대체 조회로 충분합니다. 다른 생태계도 쓰면 5-3 의 오프라인 DB 를 쓰세요.
+- 방화벽에서 `api.osv.dev` 허용을 요청할 수도 있습니다.
+
+### 5-3. 오프라인 취약점 DB
+`api.osv.dev` 대신, 인터넷이 되는 PC·서버에서 OSV 취약점 DB 를 받아 두고 그 DB 로 진단합니다. 진단하는 PC 는 `api.osv.dev`·`registry.npmjs.org` 에 접속할 필요가 없습니다.
 
 ```bash
 # ① 받기(인터넷 되는 곳). 생태계를 생략하면 --root 프로젝트의 잠금 파일로 판단합니다.
@@ -182,32 +205,97 @@ bash .claude/skills/medsec-scan/bin/medsec-scan osv-db status --dir /srv/medsec/
 # ③ 진단 — 환경변수 또는 medsec.yml 의 sca.osv_db 로 지정
 MEDSEC_OSV_DB=/srv/medsec/osv-db bash .claude/skills/medsec-scan/bin/medsec-scan run
 ```
+Claude Code 에서는 `오프라인 DB(/srv/medsec/osv-db)로 보안 진단해줘` 라고 입력합니다.
 
+- **생태계 이름**(대소문자 정확히): `npm` · `PyPI` · `Maven` · `Go` · `NuGet` · `Packagist` · `RubyGems` · `crates.io` · `Pub` · `SwiftURL`
 - **주기 실행**: 서버 파일이 바뀌지 않았으면 다시 받지 않으므로 매일 실행해도 됩니다. 예) cron `0 6 * * * bash <스킬 폴더>/bin/medsec-scan osv-db update --dir /srv/medsec/osv-db --ecosystems npm,PyPI` (Windows 는 작업 스케줄러). 받은 폴더를 사내 공유 폴더로 복사해 여러 PC 가 같이 씁니다.
 - **크기(2026-11-30 기준)**: npm 약 223MB, PyPI 약 38MB, Go 약 13MB, Maven 약 11MB. 필요한 생태계만 받으세요.
 - **보고서 기록**: 출처가 `OSV 오프라인 DB — npm 2026-11-30 20:33 기준` 처럼 DB 기준 시각과 함께 적히고, SHA-256 이 `run-manifest.json` 에 남습니다.
 - **경고**: DB 기준 시각이 7일(`sca.osv_db_max_age_days`)보다 오래됐거나, 프로젝트에 필요한 생태계 DB 가 없거나(해당 구성요소 '미점검'), 받은 뒤 파일이 바뀌었으면 보고서에 경고가 표시됩니다.
 - **프록시·사내 미러**: 프록시는 `HTTPS_PROXY`, 사내 미러는 `MEDSEC_OSV_DB_URL` 로 지정합니다.
-- **CI·Docker**: DB 폴더를 볼륨으로 붙이고 `-e MEDSEC_OSV_DB=/osv-db` 를 줍니다. DB 는 배포본·이미지에 포함하지 않습니다(크기와 출처별 라이선스 — GitHub Advisory CC-BY 4.0 등).
+- DB 는 이 저장소·배포본·이미지에 포함하지 않습니다(크기와 출처별 라이선스 — GitHub Advisory CC-BY 4.0 등). 사용하는 곳에서 받습니다.
+
+### 5-4. 인터넷이 전혀 안 되는 환경 (폐쇄망)
+**진단 가능합니다.** 인터넷 되는 PC 에서 아래 세 가지를 준비해 반입하고, 폐쇄망 PC 에서는 **명령줄(3장)로 실행**합니다. Claude Code 는 Anthropic 서비스 접속이 필요하므로 폐쇄망에서는 쓸 수 없지만, 진단 결과(Excel·HTML·SBOM·매니페스트)는 Claude Code 로 실행할 때와 같습니다.
+> 확인(2026-11-30): 네트워크를 완전히 끊은 컨테이너(`docker run --network none`)에서 5개 진단 영역이 모두 실행되고, 구성요소 취약점이 오프라인 DB 로 온라인 조회와 같은 결과로 나오는 것을 확인했습니다.
+
+**준비물(인터넷 되는 PC 에서) — 반입 폴더 예: `/media/usb/medsec`**
+
+| # | 무엇 | 만드는 법 |
+|---|---|---|
+| ① | medsec-scan | `git clone https://github.com/dumbow40/medsec-scan.git /media/usb/medsec/medsec-scan` (또는 Download ZIP) |
+| ② | 진단 도구 | **폐쇄망 PC 와 같은 OS·CPU**(예: Linux x86_64 / WSL Ubuntu)인 PC 에서<br>`MEDSEC_HOME=/media/usb/medsec/medsec-tools bash /media/usb/medsec/medsec-scan/skill/medsec-scan/bin/install-tools.sh` |
+| ③ | 취약점 DB | `bash /media/usb/medsec/medsec-scan/skill/medsec-scan/bin/medsec-scan osv-db update --dir /media/usb/medsec/osv-db --ecosystems npm` |
+
+**폐쇄망 PC 에서**
+```bash
+# 반입 폴더를 PC 에 복사 (예: ~/medsec)
+cp -R /media/usb/medsec ~/medsec
+
+# 프로젝트에 스킬 넣기 (1-2 와 같음)
+cd <내 프로젝트 루트>
+mkdir -p .claude/skills && cp -R ~/medsec/medsec-scan/skill/medsec-scan .claude/skills/
+
+# 도구 위치·DB 위치 지정 후 확인·진단
+export MEDSEC_HOME=~/medsec/medsec-tools
+export MEDSEC_OSV_DB=~/medsec/osv-db
+bash .claude/skills/medsec-scan/bin/medsec-scan doctor      # 필수 5종 '고정 버전 ✓' 확인
+bash .claude/skills/medsec-scan/bin/medsec-scan run         # 결과: .medsec/<회차>/
+```
+- `MEDSEC_HOME`·`MEDSEC_OSV_DB` 는 셸을 열 때마다 지정하거나 `~/.bashrc` 에 넣습니다. DB 위치는 프로젝트 `medsec.yml` 의 `sca.osv_db` 로 고정할 수도 있습니다.
+- **Checkov(선택)** 는 가상환경으로 설치돼 폴더를 옮기면 동작하지 않습니다. 필요하면 폐쇄망 PC 와 **같은 경로**에 설치해 반입하거나 아래 Docker 방법을 쓰세요. 없어도 Dockerfile·compose 는 내장 점검과 Hadolint 로 진단됩니다.
+- 갱신: 새 버전·새 DB 가 필요하면 ①·③ 을 다시 받아 반입합니다(DB 기준 시각이 7일이 지나면 보고서에 경고).
+- 필요한 것: 폐쇄망 PC 에 `python3` 3.9 이상, `git`(소스 버전·시크릿 이력 점검용).
+
+**Docker 를 쓸 수 있으면** — 도구가 모두 들어 있는 이미지 하나로 반입합니다(Checkov 포함).
+```bash
+# 인터넷 되는 PC (폐쇄망 PC 와 같은 CPU 종류에서 빌드)
+cd /media/usb/medsec/medsec-scan
+docker build -f docker/Dockerfile -t medsec-scan:0.1.0 .
+docker save medsec-scan:0.1.0 -o /media/usb/medsec/medsec-scan-0.1.0.tar
+
+# 폐쇄망 PC
+docker load -i ~/medsec/medsec-scan-0.1.0.tar
+cd <내 프로젝트 루트>
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work" -v ~/medsec/osv-db:/osv-db:ro -e MEDSEC_OSV_DB=/osv-db \
+  medsec-scan:0.1.0 run
+```
 
 ---
 
-## 6. 문제 해결
+## 6. CI/CD
+
+진단 이미지 `ghcr.io/dumbow40/medsec-scan` 을 digest 로 고정해 실행합니다(공개 이미지, 토큰 불필요).
+
+> 진단 이미지는 첫 정식 릴리스(v0.1.0) 때 게시됩니다. 그 전에는 1장의 방법으로 PC 에서 실행하거나, 5-4 처럼 이미지를 직접 빌드하세요.
+
+- **GitHub Actions**: `ci/github-actions.yml` 을 진단 대상 저장소의 `.github/workflows/medsec-scan.yml` 로 복사
+  - push·PR·매주 월요일 실행, 결과는 Actions 아티팩트로 보관, 빌드를 막지 않음
+- 직접 실행: `docker run --rm -v "$PWD:/work" -w /work ghcr.io/dumbow40/medsec-scan@sha256:<digest> run`
+- 인터넷이 막힌 CI: DB 폴더를 볼륨으로 붙이고 `-e MEDSEC_OSV_DB=/osv-db` 를 줍니다(5-3).
+- GitLab CI·Jenkins 템플릿은 다음 버전(P2)에서 제공합니다.
+- CI 에서는 AI 보조 검토가 기본으로 꺼져 있습니다.
+
+---
+
+## 7. 문제 해결
 
 | 증상 | 해결 |
 |---|---|
 | `Permission denied` | `bash .claude/skills/medsec-scan/bin/medsec-scan …` 처럼 `bash` 로 실행 |
 | `opengrep 이 없습니다` | `install-tools.sh` 실행 |
-| 보고서에 "OSV 취약점 DB 를 쓰지 못했습니다" | 회사망에서 `api.osv.dev` 가 막힌 경우. npm 구성요소는 npm 레지스트리 취약점 조회로 자동 대체되고, 그 외 생태계(PyPI·Maven 등)는 '미점검'으로 표시됩니다. 방화벽에서 `api.osv.dev` 허용을 요청하거나 **오프라인 취약점 DB(5-1)** 를 쓰세요 |
+| 보고서에 "OSV 취약점 DB 를 쓰지 못했습니다" | 회사망에서 `api.osv.dev` 가 막힌 경우. npm 구성요소는 npm 레지스트리 취약점 조회로 자동 대체되고, 그 외 생태계(PyPI·Maven 등)는 '미점검'으로 표시됩니다. 방화벽에서 `api.osv.dev` 허용을 요청하거나 **오프라인 취약점 DB(5-3)** 를 쓰세요 |
 | "오프라인 취약점 DB 에 PyPI 가 없어 … 미점검" | `osv-db update --ecosystems PyPI` 로 해당 생태계를 받으세요 |
 | "오프라인 취약점 DB 기준 시각이 N일 지났습니다" | `osv-db update` 를 다시 실행(주기 실행 확인) |
+| 폐쇄망에서 `doctor` 에 도구 '없음' | `MEDSEC_HOME` 이 반입한 도구 폴더를 가리키는지, 같은 OS·CPU 용으로 설치한 도구인지 확인(5-4) |
 | `doctor` 에 '버전 미고정' | PATH 의 다른 버전 도구를 쓰는 중. 증적 재현성을 위해 `install-tools.sh` 로 고정 버전 설치 |
 | Checkov 설치 실패(Ubuntu) | `sudo apt install python3-venv` 후 재실행 |
 | Swift·Dart 신뢰도 낮음 경고 | 분석 엔진의 언어 지원 수준 때문입니다. 코드 검토를 병행하세요 |
 
 ---
 
-## 7. 기준과 한계
+## 8. 기준과 한계
 - 진단 기준: 행정안전부 소프트웨어 보안약점 기준(설계 20·구현 49), 식품의약품안전처 고시 제2025-30호 「디지털의료기기 전자적 침해행위 보안지침」, CWE, OWASP Top 10:2025, OWASP Top 10 for LLM Applications 2025, OWASP ML Security Top 10
 - 설계단계 20개 항목은 자동 판정하지 않고 점검표로 제공합니다. 일부 구현 항목은 '수동 확인 필요'로 표시됩니다.
 - 동적진단(DAST)·모의해킹은 범위 밖입니다.
