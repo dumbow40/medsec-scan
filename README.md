@@ -14,46 +14,39 @@
 
 ---
 
-## 빠른 시작 (macOS · Linux · Windows WSL)
+## 빠른 시작 — 내 프로젝트에 설치하고 진단하기 (macOS · Linux · Windows WSL)
 
-**준비물**: [Claude Code](https://claude.com/claude-code), `python3` 3.9 이상, `git`, `curl`, `unzip`
+**준비물**: [Claude Code](https://claude.com/claude-code)(설치·로그인), `python3` 3.9 이상, `git`, `curl`
 
 **인터넷**: 도구 설치 때 `github.com`, 구성요소 취약점 조회에 `api.osv.dev` 를 씁니다. 막혀 있거나 인터넷이 전혀 없는 환경(폐쇄망)에서도 쓸 수 있습니다 → [사용 설명서 5장](skill/medsec-scan/README.md#5-인터넷-환경별-사용)
 
+> ⚠️ **이 저장소 전체를 프로젝트 안에 받지 마세요.** 프로젝트에는 `skill/medsec-scan` 폴더만 `.claude/skills/` 아래에 들어가야 합니다. 저장소 전체를 넣으면 Claude Code 가 스킬을 인식하지 못하고, 저장소에 든 **일부러 취약하게 만든 시험 코드**(`tests/`·`skill/medsec-scan/validation/`)까지 진단돼 보고서에 가짜 취약점이 섞입니다. 아래 명령은 이 규칙대로 설치합니다.
+
+### ① 설치 — 진단할 프로젝트의 루트 폴더에서 아래를 그대로 붙여 넣기
+처음 설치와 업데이트 모두 같은 명령입니다.
+
 ```bash
-# 1) 내려받기 — 아무 폴더에 한 번 (브라우저: [Code] → [Download ZIP] 도 가능)
-git clone https://github.com/dumbow40/medsec-scan.git ~/tools/medsec-scan
-
-# 2) 진단할 프로젝트에 스킬 폴더 넣기 — 프로젝트마다 한 번
-cd <내 프로젝트 루트>
-mkdir -p .claude/skills
-cp -R ~/tools/medsec-scan/skill/medsec-scan .claude/skills/
-echo ".medsec/" >> .gitignore          # 진단 결과는 저장소에 올리지 않음
-
-# 3) 진단 도구 설치 — 컴퓨터마다 한 번
+rm -rf /tmp/medsec-scan && git clone --depth 1 https://github.com/dumbow40/medsec-scan.git /tmp/medsec-scan
+rm -rf .claude/skills/medsec-scan && mkdir -p .claude/skills && cp -R /tmp/medsec-scan/skill/medsec-scan .claude/skills/
+grep -qxF '.medsec/' .gitignore 2>/dev/null || echo '.medsec/' >> .gitignore
 bash .claude/skills/medsec-scan/bin/install-tools.sh
-bash .claude/skills/medsec-scan/bin/medsec-scan doctor    # 모두 '고정 버전 ✓' 확인
-
-# 4) Claude Code 실행 (반드시 프로젝트 루트에서)
-claude
 ```
 
-Claude Code 프롬프트에 입력합니다.
+- **프로젝트 루트**: 진단할 프로젝트의 최상위 폴더(`.git`·`package.json` 등이 있는 곳)입니다. 폴더 이름은 무엇이든 됩니다. 보고서 표지에는 이 폴더 이름이 프로젝트 이름으로 들어갑니다(정식 명칭을 쓰려면 사용 설명서 3장의 `medsec.yml`).
+- 1~2번째 줄: 저장소를 임시 폴더에 받아 **스킬 폴더만** `.claude/skills/medsec-scan` 에 넣습니다.
+- 3번째 줄: 진단 결과 폴더(`.medsec/`)가 프로젝트 저장소에 커밋되지 않게 `.gitignore` 에 추가합니다.
+- 4번째 줄: 진단 도구를 설치합니다(PC 마다 처음 한 번 내려받고, 이미 있으면 확인만 합니다).
 
-```
-보안 진단해줘
-```
+### ② 진단과 제출 — 같은 폴더에서 `claude` 를 실행하고 프롬프트에 입력
+| 순서 | 입력 | 결과 |
+|---|---|---|
+| 1 | `보안 진단해줘` | `.medsec/<회차>/` 에 보고서 생성. **`조치관리대장.xlsx`** 가 공식 제출본(표지·대시보드·진단결과·조치관리대장) |
+| 2 | `진단 보고서 제출 파일 만들어줘` | 제출용 zip → **진단 보고서 제출** |
+| 3 | `MS-xxxxxxxx 조치해줘` | 수정안을 확인하고 승인하면 적용(커밋은 하지 않음). 1차 대장의 노란 칸에 조치 내용 기입 |
+| 4 | `다시 진단해서 지난번과 비교해줘` | 재진단 — 사라진·남은·새로 생긴 발견 |
+| 5 | `조치 보고서 제출 파일 만들어줘` | 제출용 zip → **조치 보고서 제출** |
 
-결과는 `<내 프로젝트>/.medsec/<회차>/` 에 생기고, **`조치관리대장.xlsx`** 가 공식 제출본입니다(표지·대시보드·진단결과·조치관리대장).
-
-**제출 흐름**
-1. 진단: `보안 진단해줘`
-2. 진단 보고서 제출: `진단 보고서 제출 파일 만들어줘`
-3. 조치: `MS-xxxx 조치해줘`로 수정하고, 1차 대장의 노란 칸에 조치 내용 기입
-4. 재진단: `다시 진단해서 지난번과 비교해줘`
-5. 조치 보고서 제출: `조치 보고서 제출 파일 만들어줘`
-
-자세한 내용은 [사용 설명서 2-4](skill/medsec-scan/README.md#2-4-진단부터-제출까지)에 있습니다.
+자세한 절차는 [사용 설명서 2-4](skill/medsec-scan/README.md#2-4-진단부터-제출까지)에 있습니다.
 
 ### 자주 쓰는 프롬프트
 | 하고 싶은 것 | 입력 |
@@ -75,11 +68,13 @@ Claude Code 프롬프트에 입력합니다.
 - 7장: 문제 해결
 
 ### 먼저 샘플로 해 보기
-이 저장소의 `tests/fixtures/medapp-sample` 은 취약점을 일부러 넣은 가상의 프로젝트입니다(React+Vite 프론트 / NestJS+Prisma 백엔드, 가짜 비밀값). 이 폴더를 복사해 위 2)~4)를 그대로 해 보면 결과물을 미리 확인할 수 있습니다.
+이 저장소의 `tests/fixtures/medapp-sample` 은 취약점을 일부러 넣은 가상의 프로젝트입니다(React+Vite 프론트 / NestJS+Prisma 백엔드, 가짜 비밀값). 이 폴더를 복사해 그대로 해 보면 결과물을 미리 확인할 수 있습니다.
 
 ```bash
-cp -R ~/tools/medsec-scan/tests/fixtures/medapp-sample ~/medapp-sample && cd ~/medapp-sample
-mkdir -p .claude/skills && cp -R ~/tools/medsec-scan/skill/medsec-scan .claude/skills/
+rm -rf /tmp/medsec-scan && git clone --depth 1 https://github.com/dumbow40/medsec-scan.git /tmp/medsec-scan
+cp -R /tmp/medsec-scan/tests/fixtures/medapp-sample ~/medapp-sample && cd ~/medapp-sample
+mkdir -p .claude/skills && cp -R /tmp/medsec-scan/skill/medsec-scan .claude/skills/
+bash .claude/skills/medsec-scan/bin/install-tools.sh
 claude      # → "보안 진단해줘"
 ```
 

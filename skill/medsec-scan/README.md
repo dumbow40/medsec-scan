@@ -19,7 +19,22 @@
 | 프로그램 | [Claude Code](https://claude.com/claude-code)(설치·로그인), `python3` 3.9 이상, `git`, `curl`, `unzip` |
 | 인터넷 | `github.com`(진단 도구 설치, 한 번), `api.osv.dev`(구성요소 취약점 조회). 막혀 있거나 인터넷이 전혀 없어도 쓸 수 있습니다 → [5장 인터넷 환경별 사용](#5-인터넷-환경별-사용) |
 
-### 1-1. 내려받기 — 아무 폴더에 한 번
+### 1-1. 가장 간단한 설치 — 프로젝트 루트에서 붙여 넣기
+
+> ⚠️ **이 저장소 전체를 프로젝트 안에 받지 마세요.** 프로젝트에는 `skill/medsec-scan` 폴더만 `.claude/skills/` 아래에 들어가야 합니다. 저장소 전체를 넣으면 Claude Code 가 스킬을 인식하지 못하고, 저장소에 든 **일부러 취약하게 만든 시험 코드**(`tests/`·`skill/medsec-scan/validation/`)까지 진단돼 보고서에 가짜 취약점이 섞입니다. 아래 명령은 이 규칙대로 설치합니다.
+
+진단할 프로젝트의 **루트 폴더**(`.git`·`package.json` 등이 있는 최상위 폴더, 이름은 무엇이든 됨)에서 그대로 붙여 넣습니다. 처음 설치와 업데이트 모두 같은 명령이며, 아래 1-2~1-4 를 한 번에 합니다.
+
+```bash
+rm -rf /tmp/medsec-scan && git clone --depth 1 https://github.com/dumbow40/medsec-scan.git /tmp/medsec-scan
+rm -rf .claude/skills/medsec-scan && mkdir -p .claude/skills && cp -R /tmp/medsec-scan/skill/medsec-scan .claude/skills/
+grep -qxF '.medsec/' .gitignore 2>/dev/null || echo '.medsec/' >> .gitignore
+bash .claude/skills/medsec-scan/bin/install-tools.sh
+```
+
+다른 방법(따로 받아 두고 여러 프로젝트에 복사, git 없이 ZIP 으로 받기)은 아래 1-1-1 을 보세요.
+
+#### 1-1-1. 따로 받아 두기 — 아무 폴더에 한 번
 진단할 프로젝트와 **다른 곳**(예: `~/tools`)에 받습니다. 이 저장소 전체가 아니라 그 안의 **`skill/medsec-scan` 폴더만** 각 프로젝트에 복사해 씁니다.
 
 ```bash
@@ -168,7 +183,7 @@ $MS profiles                                 # 지원 언어·프레임워크
 ```
 `run` 은 결과와 관계없이 항상 0 으로 끝납니다(빌드 차단 없음).
 
-설정을 바꾸려면 `medsec.example.yml` 을 프로젝트 루트에 `medsec.yml` 로 복사해 고칩니다(영역 on/off, 대상 폴더·스택, 제외 경로, 보고서 형식).
+설정을 바꾸려면 `.claude/skills/medsec-scan/medsec.example.yml` 을 프로젝트 루트에 `medsec.yml` 로 복사해 고칩니다(보고서에 표시할 프로젝트 이름, 영역 on/off, 대상 폴더·스택, 제외 경로, 보고서 형식).
 
 ---
 
