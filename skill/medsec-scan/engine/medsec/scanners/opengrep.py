@@ -39,6 +39,32 @@ def _match_rule_id(check_id: str, known: Dict[str, dict]) -> str:
     return check_id
 
 
+def _blank_strings(o) -> None:
+    """메타변수 값은 따옴표 없이 값만 담기므로(예: abstract_content) 문자열을 모두 앞 2글자만 남기고 가린다."""
+    if isinstance(o, dict):
+        for k, v in list(o.items()):
+            if isinstance(v, str):
+                o[k] = (v[:2] + "*" * min(len(v) - 2, 8)) if len(v) > 4 else "****"
+            else:
+                _blank_strings(v)
+    elif isinstance(o, list):
+        for v in o:
+            _blank_strings(v)
+
+
+def _mask_raw(data: dict, path: str) -> None:
+    """원본 출력(raw)에는 일치한 소스 줄(extra.lines)·메타변수 값이 그대로 들어간다.
+    결과 폴더가 CI 아티팩트·제출물로 나가므로 비밀값을 가린 뒤 다시 저장한다(보고서 스니펫과 같은 가림)."""
+    for r in data.get("results") or []:
+        ex = r.get("extra") or {}
+        if ex.get("lines"):
+            ex["lines"] = mask_secrets(ex["lines"])
+        for mv in (ex.get("metavars") or {}).values():
+            _blank_strings(mv)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+
+
 def run(ctx, target: dict, packs: List[str]) -> List[dict]:
     exe = ctx.tools.path("opengrep")
     if not exe:
@@ -65,6 +91,7 @@ def run(ctx, target: dict, packs: List[str]) -> List[dict]:
         return []
     with open(out, encoding="utf-8") as f:
         data = json.load(f)
+    _mask_raw(data, out)
     for e in data.get("errors") or []:
         lvl = e.get("level", "")
         if lvl in ("error",):

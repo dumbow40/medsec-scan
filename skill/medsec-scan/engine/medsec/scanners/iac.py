@@ -3,7 +3,7 @@ import json
 import os
 from typing import List
 
-from ..model import new_finding
+from ..model import mask_secrets, new_finding
 from ..util import DEFAULT_EXCLUDES, read_lines, rel, run_cmd, walk_files
 
 HADOLINT_SEV = {"error": "medium", "warning": "low", "info": "info"}
@@ -78,6 +78,15 @@ def checkov(ctx) -> List[dict]:
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     reports = data if isinstance(data, list) else [data]
+    # 원본 출력의 code_block 에는 소스 줄이 그대로 들어간다 — 제출물·CI 아티팩트로 비밀값이 새지 않게 가려 다시 저장
+    for rep in reports:
+        res = (rep or {}).get("results") or {}
+        for kind in ("failed_checks", "passed_checks", "skipped_checks"):
+            for c in res.get(kind) or []:
+                if isinstance(c.get("code_block"), list):
+                    c["code_block"] = [[ln, mask_secrets(tx)] if isinstance(tx, str) else [ln, tx] for ln, tx in c["code_block"]]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
     out = []
     for rep in reports:
         for c in ((rep or {}).get("results") or {}).get("failed_checks") or []:
