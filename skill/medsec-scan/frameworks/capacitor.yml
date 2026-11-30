@@ -1,0 +1,9 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: capacitor
+name: "Capacitor(Ionic)"
+languages: [javascript, typescript]
+aliases: [ionic, 캐패시터]
+detect:
+  npm: ["@capacitor/core", "@ionic/core"]
+  files: [capacitor.config.ts, capacitor.config.json]
+rule_packs: [mobile-web]

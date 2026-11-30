@@ -1,0 +1,13 @@
+medsec-scan
+Copyright 2026 Noga-DaaS of HEMPA
+
+This product includes software developed by the medsec-scan project
+(https://github.com/dumbow40/medsec-scan), licensed under the
+Apache License, Version 2.0 (see the LICENSE file).
+
+Third-party components that are bundled in the diagnostic image, or that the
+installer downloads at install time, keep their own licenses. See
+THIRD_PARTY_LICENSES.md and the licenses/ directory for the notices and the
+full license texts (Opengrep LGPL-2.1, Gitleaks MIT, Syft Apache-2.0,
+OSV-Scanner Apache-2.0, Hadolint GPL-3.0, Checkov Apache-2.0,
+PyYAML/openpyxl/et-xmlfile MIT).

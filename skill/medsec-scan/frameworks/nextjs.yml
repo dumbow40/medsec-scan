@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: nextjs
+name: "Next.js"
+languages: [javascript, typescript]
+aliases: [next, next.js, 넥스트]
+detect:
+  npm: [next]
+rule_packs: [react]

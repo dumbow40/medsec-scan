@@ -1,0 +1,2 @@
+# CI·Docker 실행용 진단 이미지 (digest 고정). 첫 공개 릴리스 때 채운다.
+# 예) ghcr.io/dumbow40/medsec-scan@sha256:<digest>

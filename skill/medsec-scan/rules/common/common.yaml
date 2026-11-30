@@ -1,0 +1,11 @@
+# 모든 언어 공통 규칙 (일반 텍스트 점검)
+rules:
+  - id: medsec.common.private-key
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      개인키가 저장소에 있습니다. 키를 폐기·재발급하고 시크릿 매니저로 옮기세요. 이미 커밋됐다면 이력에도 남아 있으므로 교체가 필요합니다.
+    pattern-regex: -----BEGIN (RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY( BLOCK)?-----
+    metadata:
+      medsec: { title: "하드코드된 중요정보(개인키)", mois: MOIS-I2-06, severity: critical, confidence: high, detection: auto, mask: true }
+      cwe: ["CWE-321"]

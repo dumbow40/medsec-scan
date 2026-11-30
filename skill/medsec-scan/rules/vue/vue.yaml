@@ -1,0 +1,13 @@
+# Vue (SFC 템플릿) — 템플릿은 일반 텍스트 규칙으로 점검한다
+rules:
+  - id: medsec.vue.v-html
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      v-html 은 값을 HTML 로 그대로 렌더링합니다. 서버·AI 응답·사용자 입력이 들어가면 XSS 가 됩니다. {{ }} 보간이나 DOMPurify 정제 후 사용하세요.
+    pattern-regex: v-html\s*=\s*"[^"]+"
+    paths:
+      include: ["*.vue"]
+    metadata:
+      medsec: { title: "크로스사이트 스크립트(v-html)", mois: MOIS-I1-04, severity: medium, confidence: medium, detection: assisted }
+      cwe: ["CWE-79"]

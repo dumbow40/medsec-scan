@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: vite
+name: "Vite"
+languages: [javascript, typescript]
+aliases: [vitejs, 바이트]
+detect:
+  npm: [vite]
+rule_packs: [vite]

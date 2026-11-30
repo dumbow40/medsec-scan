@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: nestjs
+name: "NestJS"
+languages: [typescript, javascript]
+aliases: [nest, nest.js, 네스트]
+detect:
+  npm: ['@nestjs/core']
+rule_packs: [nestjs]

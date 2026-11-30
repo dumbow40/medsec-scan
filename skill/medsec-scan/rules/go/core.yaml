@@ -1,0 +1,97 @@
+# Go 핵심 규칙 (net/http·Gin)
+rules:
+  - id: medsec.go.sql-injection
+    languages: [go]
+    severity: ERROR
+    message: SQL 문을 문자열 결합·fmt.Sprintf 로 만듭니다. 자리표시자($1, ?)와 인자를 쓰세요.
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$Q("..." + $X, ...)
+          - pattern: $DB.$Q(fmt.Sprintf(...), ...)
+      - metavariable-regex:
+          metavariable: $Q
+          regex: ^(Query|QueryRow|Exec|QueryContext|QueryRowContext|ExecContext|Raw|Select|Get)$
+    metadata:
+      medsec: { title: "SQL 삽입", mois: MOIS-I1-01, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-89"]
+
+  - id: medsec.go.os-command
+    languages: [go]
+    severity: ERROR
+    message: 셸(sh -c)로 외부 값을 실행합니다. exec.Command 에 명령과 인자를 분리해 넘기고 인자를 검증하세요.
+    patterns:
+      - pattern-either:
+          - pattern: exec.Command("sh", "-c", $X)
+          - pattern: exec.Command("bash", "-c", $X)
+          - pattern: exec.CommandContext($CTX, "sh", "-c", $X)
+      - pattern-not: exec.Command("sh", "-c", "...")
+    metadata:
+      medsec: { title: "운영체제 명령어 삽입", mois: MOIS-I1-05, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-78"]
+
+  - id: medsec.go.weak-crypto
+    languages: [go]
+    severity: WARNING
+    message: MD5·SHA-1·DES·RC4 는 취약합니다. SHA-256·AES-GCM 을 쓰세요.
+    pattern-either:
+      - pattern: md5.New()
+      - pattern: md5.Sum(...)
+      - pattern: sha1.New()
+      - pattern: sha1.Sum(...)
+      - pattern: des.NewCipher(...)
+      - pattern: des.NewTripleDESCipher(...)
+      - pattern: rc4.NewCipher(...)
+    metadata:
+      medsec: { title: "취약한 암호·해시 알고리즘", mois: MOIS-I2-04, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-327"]
+
+  - id: medsec.go.tls-insecure-skip-verify
+    languages: [go]
+    severity: ERROR
+    message: InsecureSkipVerify 는 인증서 검증을 끕니다. 중간자 공격에 노출됩니다. RootCAs 로 사설 CA 를 지정하세요.
+    pattern: |
+      tls.Config{..., InsecureSkipVerify: true, ...}
+    metadata:
+      medsec: { title: "부적절한 인증서 유효성 검증", mois: MOIS-I2-11, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-295"]
+
+  - id: medsec.go.path-traversal
+    languages: [go]
+    severity: ERROR
+    mode: taint
+    message: 요청 값이 파일 경로로 쓰입니다. filepath.Base 로 파일명만 쓰거나 허용 폴더 안인지 확인하세요.
+    pattern-sources:
+      - pattern: $R.URL.Query().Get(...)
+      - pattern: $R.FormValue(...)
+      - pattern: $C.Param(...)
+      - pattern: $C.Query(...)
+    pattern-sanitizers:
+      - pattern: filepath.Base(...)
+    pattern-sinks:
+      - pattern: os.Open(...)
+      - pattern: os.ReadFile(...)
+      - pattern: ioutil.ReadFile(...)
+      - pattern: http.ServeFile($W, $R, ...)
+      - pattern: $C.File(...)
+    metadata:
+      medsec: { title: "경로 조작", mois: MOIS-I1-03, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-22"]
+
+  - id: medsec.go.hardcoded-secret
+    languages: [go]
+    severity: ERROR
+    message: 비밀번호·키를 코드에 직접 썼습니다. 환경변수·시크릿 매니저로 옮기세요.
+    patterns:
+      - pattern-either:
+          - pattern: $K := "$V"
+          - pattern: const $K = "$V"
+          - pattern: var $K = "$V"
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i)^(?!.*(label|field|name|hint|url|path|header|type)$).*(password|passwd|secret|apikey|api_key|accesskey|privatekey|token)$
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^(?!(?i:changeme|example|xxx+|test|password)$).{6,}$
+    metadata:
+      medsec: { title: "하드코드된 중요정보", mois: MOIS-I2-06, severity: high, confidence: medium, detection: auto, mask: true }
+      cwe: ["CWE-798"]

@@ -1,0 +1,176 @@
+# Python 핵심 규칙 (Django·FastAPI·Flask 공통)
+rules:
+  - id: medsec.py.sql-injection
+    languages: [python]
+    severity: ERROR
+    message: SQL 문을 문자열 결합·f-string·format 으로 만듭니다. 커서의 매개변수 바인딩(%s, ?) 또는 ORM 을 쓰세요.
+    pattern-either:
+      - pattern: $CUR.execute("..." % $X, ...)
+      - pattern: $CUR.execute("..." + $X, ...)
+      - pattern: $CUR.execute(f"...", ...)
+      - pattern: $CUR.execute("...".format(...), ...)
+      - pattern: $M.objects.raw(f"...", ...)
+      - pattern: $M.objects.raw("..." % $X, ...)
+      - pattern: sqlalchemy.text(f"...")
+      - pattern: text(f"...")
+    metadata:
+      medsec: { title: "SQL 삽입", mois: MOIS-I1-01, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-89"]
+
+  - id: medsec.py.os-command
+    languages: [python]
+    severity: ERROR
+    message: 셸을 통해 명령을 실행합니다. subprocess.run([인자 목록], shell=False) 을 쓰고 인자를 허용 목록으로 검증하세요.
+    patterns:
+      - pattern-either:
+          - pattern: os.system($X)
+          - pattern: os.popen($X, ...)
+          - pattern: subprocess.$F($X, ..., shell=True, ...)
+      - pattern-not: os.system("...")
+      - pattern-not: subprocess.$F("...", ..., shell=True, ...)
+    metadata:
+      medsec: { title: "운영체제 명령어 삽입", mois: MOIS-I1-05, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-78"]
+
+  - id: medsec.py.code-injection
+    languages: [python]
+    severity: ERROR
+    message: 문자열을 코드로 실행합니다(eval·exec). ast.literal_eval·json.loads 나 명시적 분기로 바꾸세요.
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: exec($X)
+      - pattern-not: eval("...")
+      - pattern-not: exec("...")
+    metadata:
+      medsec: { title: "코드 삽입(eval·exec)", mois: MOIS-I1-02, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-95"]
+
+  - id: medsec.py.unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: 신뢰할 수 없는 데이터를 역직렬화하면 임의 코드가 실행됩니다. json 이나 yaml.safe_load 를 쓰세요.
+    patterns:
+      - pattern-either:
+          - pattern: marshal.loads(...)
+          - pattern: shelve.open(...)
+          - pattern: yaml.load($X)
+          - pattern: yaml.load($X, Loader=yaml.Loader)
+          - pattern: yaml.load($X, Loader=yaml.UnsafeLoader)
+          - pattern: yaml.unsafe_load(...)
+      - pattern-not: yaml.load($X, Loader=yaml.SafeLoader)
+    metadata:
+      medsec: { title: "신뢰할 수 없는 데이터의 역직렬화", mois: MOIS-I5-05, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-502"]
+
+  - id: medsec.py.weak-hash
+    languages: [python]
+    severity: WARNING
+    message: MD5·SHA-1 은 취약합니다. SHA-256 이상, 비밀번호에는 bcrypt·argon2 를 쓰세요.
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+          - pattern: hashlib.new("md5", ...)
+          - pattern: hashlib.new("sha1", ...)
+      - pattern-not: hashlib.md5(..., usedforsecurity=False)
+      - pattern-not: hashlib.sha1(..., usedforsecurity=False)
+    metadata:
+      medsec: { title: "취약한 해시 알고리즘", mois: MOIS-I2-04, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-328"]
+
+  - id: medsec.py.weak-cipher
+    languages: [python]
+    severity: ERROR
+    message: DES·RC4·ECB 모드는 취약합니다. AES-GCM 을 쓰세요.
+    pattern-either:
+      - pattern: DES.new(...)
+      - pattern: DES3.new(...)
+      - pattern: ARC4.new(...)
+      - pattern: AES.new($K, AES.MODE_ECB, ...)
+    metadata:
+      medsec: { title: "취약한 암호 알고리즘·운용모드", mois: MOIS-I2-04, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-327"]
+
+  - id: medsec.py.insecure-random
+    languages: [python]
+    severity: WARNING
+    message: random 모듈은 예측 가능합니다. 토큰·인증번호에는 secrets 모듈을 쓰세요.
+    patterns:
+      - pattern: $V = <... random.$F(...) ...>
+      - metavariable-regex:
+          metavariable: $V
+          regex: (?i).*(token|secret|passw|otp|nonce|salt|session|code|key)
+    metadata:
+      medsec: { title: "적절하지 않은 난수 사용", mois: MOIS-I2-08, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-338"]
+
+  - id: medsec.py.tls-verify-disabled
+    languages: [python]
+    severity: ERROR
+    message: TLS 인증서 검증을 끕니다. 중간자 공격에 노출됩니다. 사설 인증서는 verify="CA 경로" 로 지정하세요.
+    pattern-either:
+      - pattern: requests.$M(..., verify=False, ...)
+      - pattern: httpx.$M(..., verify=False, ...)
+      - pattern: httpx.Client(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+    metadata:
+      medsec: { title: "부적절한 인증서 유효성 검증", mois: MOIS-I2-11, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-295"]
+
+  - id: medsec.py.jwt-no-verify
+    languages: [python]
+    severity: ERROR
+    message: JWT 서명 검증을 끕니다. 위조 토큰이 통과합니다. verify_signature 옵션을 제거하고 algorithms 를 지정하세요.
+    pattern-either:
+      - pattern: |
+          jwt.decode($T, ..., options={..., "verify_signature": False, ...}, ...)
+      - pattern: jwt.decode($T, ..., verify=False, ...)
+    metadata:
+      medsec: { title: "부적절한 전자서명 확인(JWT)", mois: MOIS-I2-10, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-347"]
+
+  - id: medsec.py.hardcoded-secret
+    languages: [python]
+    severity: ERROR
+    message: 비밀번호·키를 코드에 직접 썼습니다. 환경변수·시크릿 매니저로 옮기고 값을 교체하세요.
+    patterns:
+      - pattern: $K = "$V"
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i)^(?!.*(label|field|name|hint|url|path|header|type|prompt|message)$).*(password|passwd|secret|api_?key|access_?key|private_?key|token|secret_key)$
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^(?!(?i:changeme|example|your[-_].*|xxx+|test|password|secret)$).{6,}$
+    metadata:
+      medsec: { title: "하드코드된 중요정보", mois: MOIS-I2-06, severity: high, confidence: medium, detection: auto, mask: true }
+      cwe: ["CWE-798"]
+
+  - id: medsec.py.debug-enabled
+    languages: [python]
+    severity: WARNING
+    message: 디버그 모드가 켜져 있습니다. 운영 환경에서 스택·설정·환경변수가 노출됩니다. 환경변수로 끄세요.
+    pattern-either:
+      - pattern: DEBUG = True
+      - pattern: $APP.run(..., debug=True, ...)
+    metadata:
+      medsec: { title: "제거되지 않은 디버그 설정", mois: MOIS-I6-02, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-489"]
+
+  - id: medsec.py.xxe
+    languages: [python]
+    severity: WARNING
+    message: XML 외부 개체 해석을 허용합니다. defusedxml 을 쓰거나 resolve_entities=False 로 설정하세요.
+    pattern: $ET.XMLParser(..., resolve_entities=True, ...)
+    metadata:
+      medsec: { title: "부적절한 XML 외부 개체 참조", mois: MOIS-I1-08, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-611"]
+
+  - id: medsec.py.cors-any-with-credentials
+    languages: [python]
+    severity: ERROR
+    message: 모든 출처를 허용하면서 자격증명까지 허용합니다. allow_origins 에 허용 도메인만 나열하세요.
+    pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origins=["*"], ..., allow_credentials=True, ...)
+    metadata:
+      medsec: { title: "자격증명과 함께 모든 출처 허용(CORS)", ext: EXT-CORS, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-942"]

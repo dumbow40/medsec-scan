@@ -1,0 +1,47 @@
+# Swift(iOS) 핵심 규칙 — 분석 엔진의 Swift 지원 수준이 낮아 '진단 신뢰도 낮음'으로 표기된다
+# ATS(Info.plist NSAllowsArbitraryLoads)는 내장 점검이 담당한다.
+rules:
+  - id: medsec.swift.sensitive-userdefaults
+    languages: [swift]
+    severity: WARNING
+    message: 토큰·환자정보를 UserDefaults 에 평문 저장합니다. Keychain 에 저장하세요.
+    patterns:
+      - pattern: |
+          UserDefaults.standard.set($V, forKey: "$K")
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i).*(token|jwt|passw|secret|patient|session|auth)
+    metadata:
+      medsec: { title: "앱 저장소에 중요정보 평문 저장", mois: MOIS-I2-05, severity: medium, confidence: medium, detection: assisted }
+      cwe: ["CWE-312"]
+
+  - id: medsec.swift.weak-hash
+    languages: [swift]
+    severity: WARNING
+    message: MD5·SHA1 은 취약합니다. SHA256 을 쓰세요.
+    pattern-either:
+      - pattern: Insecure.MD5.hash(...)
+      - pattern: Insecure.SHA1.hash(...)
+      - pattern: CC_MD5(...)
+      - pattern: CC_SHA1(...)
+    metadata:
+      medsec: { title: "취약한 해시 알고리즘", mois: MOIS-I2-04, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-328"]
+
+  - id: medsec.swift.hardcoded-secret
+    languages: [swift]
+    severity: ERROR
+    message: 비밀번호·키를 코드에 직접 썼습니다. 앱 바이너리에서 그대로 추출됩니다. 서버 발급·Keychain 으로 옮기세요.
+    patterns:
+      - pattern-either:
+          - pattern: let $K = "$V"
+          - pattern: var $K = "$V"
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i)^(?!.*(label|field|name|hint|url|path|header|type)$).*(password|passwd|secret|apikey|api_key|accesskey|privatekey|token)$
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^(?!(?i:changeme|example|xxx+|test|password)$).{6,}$
+    metadata:
+      medsec: { title: "하드코드된 중요정보", mois: MOIS-I2-06, severity: high, confidence: medium, detection: auto, mask: true }
+      cwe: ["CWE-798"]

@@ -1,0 +1,349 @@
+# JavaScript/TypeScript — 입력데이터 검증 및 표현 (행안부 I1)
+# 사용자 입력 출처(taint source): NestJS 매개변수 데코레이터(@Param·@Query·@Body·@Headers), Express req.* , 브라우저 URL
+rules:
+  - id: medsec.js.code-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      문자열을 코드로 실행합니다(eval·new Function·vm). 외부 입력이 섞이면 서버·브라우저에서 임의 코드가 실행됩니다.
+      JSON.parse·명시적 분기(허용 목록)로 바꾸세요.
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: new Function(...)
+          - pattern: Function(...)
+          - pattern: require('vm').$RUN($X, ...)
+          - pattern: vm.$RUN($X, ...)
+      - pattern-not: eval("...")
+      - pattern-not: new Function("...")
+    metadata:
+      medsec: { title: "코드 삽입 위험(eval·Function·vm)", mois: MOIS-I1-02, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-95"]
+
+  - id: medsec.js.os-command-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      셸 명령 문자열에 변수가 섞여 있습니다. 공격자가 `; rm -rf` 같은 명령을 끼워 넣을 수 있습니다.
+      execFile·spawn(배열 인자, shell:false)을 쓰고 인자는 허용 목록으로 검증하세요.
+    patterns:
+      - pattern-either:
+          - pattern: require('child_process').$EXEC($CMD, ...)
+          - pattern: child_process.$EXEC($CMD, ...)
+          - patterns:
+              - pattern-inside: |
+                  import { ..., $EXEC, ... } from 'child_process'
+                  ...
+              - pattern: $EXEC($CMD, ...)
+          - patterns:
+              - pattern-inside: |
+                  import * as $CP from 'child_process'
+                  ...
+              - pattern: $CP.$EXEC($CMD, ...)
+          - patterns:
+              - pattern-inside: |
+                  $CP = require('child_process')
+                  ...
+              - pattern: $CP.$EXEC($CMD, ...)
+      - metavariable-regex:
+          metavariable: $EXEC
+          regex: ^(exec|execSync)$
+      - pattern-not: $F("...", ...)
+    metadata:
+      medsec: { title: "운영체제 명령어 삽입 위험", mois: MOIS-I1-05, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-78"]
+
+  - id: medsec.js.spawn-shell
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      spawn/execFile 에 shell:true 를 주면 인자가 셸로 해석되어 명령어 삽입이 가능합니다. shell 옵션을 빼고 인자 배열을 검증하세요.
+    pattern-either:
+      - pattern: |
+          $SPAWN($CMD, $ARGS, {..., shell: true, ...})
+      - pattern: |
+          $SPAWN($CMD, {..., shell: true, ...})
+    metadata:
+      medsec: { title: "shell:true 로 프로세스 실행", mois: MOIS-I1-05, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-78"]
+
+  - id: medsec.js.path-traversal
+    languages: [javascript, typescript]
+    severity: ERROR
+    mode: taint
+    message: >-
+      요청 값이 파일 경로로 그대로 쓰입니다. `../` 로 서버의 다른 파일(설정·키·환자 데이터)을 읽거나 덮어쓸 수 있습니다.
+      path.basename 으로 파일명만 취하거나, path.resolve 결과가 허용 폴더 안인지 확인하세요.
+    pattern-sources:
+      - patterns:
+          - pattern-inside: function $M(..., @$D(...) $X, ...) { ... }
+          - metavariable-regex: { metavariable: $D, regex: ^(Param|Query|Body|Headers)$ }
+          - pattern: $X
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.params
+              - pattern: $REQ.body
+          - metavariable-regex: { metavariable: $REQ, regex: ^(req|request)$ }
+    pattern-sanitizers:
+      - pattern: path.basename(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: fs.$F($P, ...)
+              - pattern: fs.promises.$F($P, ...)
+              - pattern: $RES.sendFile($P, ...)
+              - pattern: $RES.download($P, ...)
+              - pattern: createReadStream($P, ...)
+              - pattern: readFile($P, ...)
+              - pattern: readFileSync($P, ...)
+              - pattern: writeFile($P, ...)
+          - focus-metavariable: $P
+    metadata:
+      medsec: { title: "경로 조작(Path Traversal)", mois: MOIS-I1-03, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-22"]
+
+  - id: medsec.js.ssrf
+    languages: [javascript, typescript]
+    severity: ERROR
+    mode: taint
+    message: >-
+      요청 값으로 서버가 외부 URL 을 호출합니다. 공격자가 내부망(클라우드 메타데이터 169.254.169.254, 로컬 LLM 서버 등)을 호출하게 할 수 있습니다.
+      허용 도메인 목록으로 검증하고 내부 IP 대역 접근을 막으세요.
+    pattern-sources:
+      - patterns:
+          - pattern-inside: function $M(..., @$D(...) $X, ...) { ... }
+          - metavariable-regex: { metavariable: $D, regex: ^(Param|Query|Body|Headers)$ }
+          - pattern: $X
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.params
+              - pattern: $REQ.body
+          - metavariable-regex: { metavariable: $REQ, regex: ^(req|request)$ }
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: axios($U, ...)
+              - pattern: axios.$M($U, ...)
+              - pattern: fetch($U, ...)
+              - pattern: got($U, ...)
+              - pattern: http.get($U, ...)
+              - pattern: https.get($U, ...)
+              - pattern: http.request($U, ...)
+              - pattern: https.request($U, ...)
+              - patterns:
+                  # NestJS HttpService 등 주입된 HTTP 클라이언트만 본다(임의의 this.x.y(...) 호출은 제외)
+                  - pattern: this.$HTTP.$M($U, ...)
+                  - metavariable-regex: { metavariable: $HTTP, regex: '(?i)^(http|httpService|httpClient|client|axios|api|apiClient|fetcher)$' }
+                  - metavariable-regex: { metavariable: $M, regex: ^(get|post|put|patch|delete|head|request)$ }
+          - focus-metavariable: $U
+    metadata:
+      medsec: { title: "서버사이드 요청 위조(SSRF)", mois: MOIS-I1-12, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-918"]
+
+  - id: medsec.js.open-redirect
+    languages: [javascript, typescript]
+    severity: WARNING
+    mode: taint
+    message: >-
+      요청 값으로 리다이렉트합니다. 피싱 사이트로 보내는 데 악용됩니다. 상대 경로만 허용하거나 허용 도메인 목록으로 검증하세요.
+    pattern-sources:
+      - patterns:
+          - pattern-inside: function $M(..., @$D(...) $X, ...) { ... }
+          - metavariable-regex: { metavariable: $D, regex: ^(Param|Query|Body|Headers)$ }
+          - pattern: $X
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.params
+              - pattern: $REQ.body
+          - metavariable-regex: { metavariable: $REQ, regex: ^(req|request)$ }
+      - pattern: new URLSearchParams(...).get(...)
+      - pattern: location.search
+      - pattern: location.hash
+      - pattern: window.location.search
+      - pattern: window.location.hash
+      - pattern: document.referrer
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.redirect($U)
+              - pattern: $RES.redirect($S, $U)
+              - pattern: window.location.href = $U
+              - pattern: location.href = $U
+              - pattern: window.location = $U
+              - pattern: location.assign($U)
+              - pattern: location.replace($U)
+              - pattern: window.open($U, ...)
+          - focus-metavariable: $U
+    metadata:
+      medsec: { title: "신뢰되지 않은 URL 로 자동 연결(Open Redirect)", mois: MOIS-I1-07, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-601"]
+
+  - id: medsec.js.reflected-xss
+    languages: [javascript, typescript]
+    severity: ERROR
+    mode: taint
+    pattern-sanitizers:
+      # 파일·DB 에서 읽은 내용은 요청 값 그 자체가 아니다(경로 조작·SQL 삽입은 별도 규칙이 잡는다)
+      - patterns:
+          - pattern-either:
+              - pattern: fs.$READ(...)
+              - pattern: $FS.promises.$READ(...)
+          - metavariable-regex: { metavariable: $READ, regex: ^read }
+      - patterns:
+          - pattern: $DB.$MODEL.$FIND(...)
+          - metavariable-regex: { metavariable: $FIND, regex: ^(findUnique|findFirst|findMany|findUniqueOrThrow|findFirstOrThrow|count|aggregate)$ }
+      - pattern-either:
+          - pattern: encodeURIComponent(...)
+          - pattern: escapeHtml(...)
+          - pattern: he.encode(...)
+          - pattern: DOMPurify.sanitize(...)
+    message: >-
+      요청 값을 HTML 응답에 그대로 넣습니다. 스크립트가 삽입되어 세션 탈취·화면 위조가 가능합니다. 템플릿 엔진의 자동 이스케이프를 쓰거나 출력 전에 인코딩하세요.
+    pattern-sources:
+      - patterns:
+          - pattern-inside: function $M(..., @$D(...) $X, ...) { ... }
+          - metavariable-regex: { metavariable: $D, regex: ^(Param|Query|Body|Headers)$ }
+          - pattern: $X
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.params
+              - pattern: $REQ.body
+          - metavariable-regex: { metavariable: $REQ, regex: ^(req|request)$ }
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.send($H)
+              - pattern: $RES.write($H)
+              - pattern: $RES.end($H)
+          - focus-metavariable: $H
+    metadata:
+      medsec: { title: "크로스사이트 스크립트(반사형 XSS)", mois: MOIS-I1-04, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-79"]
+
+  - id: medsec.js.dom-xss
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      HTML 문자열을 DOM 에 직접 넣습니다. 값에 스크립트가 섞이면 실행됩니다. textContent 를 쓰거나 DOMPurify.sanitize 로 정제하세요.
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.outerHTML = $X
+          - pattern: document.write($X)
+          - pattern: document.writeln($X)
+          - pattern: $EL.insertAdjacentHTML($POS, $X)
+      - pattern-not: $EL.innerHTML = "..."
+      - pattern-not: $EL.innerHTML = DOMPurify.sanitize(...)
+      - pattern-not: $EL.insertAdjacentHTML($POS, DOMPurify.sanitize(...))
+      - pattern-not: document.write("...")
+    metadata:
+      medsec: { title: "DOM 기반 XSS(innerHTML·document.write)", mois: MOIS-I1-04, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-79"]
+
+  - id: medsec.js.sql-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      SQL 문을 문자열 결합·템플릿으로 만듭니다. 입력값으로 질의 구조를 바꿔 다른 환자 데이터를 조회·삭제할 수 있습니다.
+      자리표시자(?, $1)와 바인딩 인자를 쓰거나 ORM 의 매개변수화 API 를 쓰세요.
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$Q(`...${$X}...`, ...)
+          - pattern: $DB.$Q("..." + $X, ...)
+          - pattern: $DB.$Q($A + $B, ...)
+          - patterns:
+              - pattern-inside: |
+                  $SQL = `...${$X}...`
+                  ...
+              - pattern: $DB.$Q($SQL, ...)
+          - patterns:
+              - pattern-inside: |
+                  $SQL = "..." + $X
+                  ...
+              - pattern: $DB.$Q($SQL, ...)
+      - metavariable-regex:
+          metavariable: $Q
+          regex: ^(query|execute|raw|exec|run|all|get|prepare|whereRaw|orderByRaw|havingRaw)$
+      - metavariable-regex:
+          metavariable: $DB
+          regex: (?i)^(db|conn|connection|pool|client|knex|sequelize|mysql|pg|sql|database|dataSource|manager|repo\w*|queryRunner|this\.\w+|em|trx|tx)$
+    metadata:
+      medsec: { title: "SQL 삽입(문자열로 만든 질의)", mois: MOIS-I1-01, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-89"]
+
+  - id: medsec.js.xxe
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      XML 파서가 외부 개체를 해석하도록 설정했습니다(noent:true). 서버 파일 읽기·내부망 요청(XXE)이 가능합니다. noent 를 끄세요.
+    pattern-either:
+      - pattern: |
+          $LIB.parseXml($X, {..., noent: true, ...})
+      - pattern: |
+          $LIB.parseXmlString($X, {..., noent: true, ...})
+      - pattern: |
+          new DOMParser({..., resolveExternals: true, ...})
+    metadata:
+      medsec: { title: "부적절한 XML 외부 개체 참조(XXE)", mois: MOIS-I1-08, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-611"]
+
+  - id: medsec.js.xpath-injection
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: XPath 식을 문자열 결합으로 만듭니다. 입력값을 이스케이프하거나 매개변수화된 XPath 를 쓰세요.
+    pattern-either:
+      - pattern: xpath.select(`...${$X}...`, ...)
+      - pattern: xpath.select("..." + $X, ...)
+      - pattern: $DOC.evaluate(`...${$X}...`, ...)
+    metadata:
+      medsec: { title: "XML(XPath) 삽입", mois: MOIS-I1-09, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-643"]
+
+  - id: medsec.js.ldap-injection
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: LDAP 검색 필터를 문자열로 만듭니다. 특수문자(*()\) 이스케이프 후 사용하세요.
+    pattern-either:
+      - pattern: |
+          $C.search($BASE, {..., filter: `...${$X}...`, ...}, ...)
+      - pattern: |
+          $C.search($BASE, {..., filter: "..." + $X, ...}, ...)
+    metadata:
+      medsec: { title: "LDAP 삽입", mois: MOIS-I1-10, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-90"]
+
+  - id: medsec.js.redos
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      변수로 정규식을 만듭니다. 외부 입력이면 과도한 역추적으로 서버가 멈출 수 있습니다(ReDoS). 입력을 이스케이프하거나 길이를 제한하세요.
+    patterns:
+      - pattern: new RegExp($X, ...)
+      - pattern-not: new RegExp("...", ...)
+    metadata:
+      medsec: { title: "변수로 만든 정규식(ReDoS 가능성)", ext: EXT-REDOS, severity: low, confidence: low, detection: assisted }
+      cwe: ["CWE-1333"]
+
+  - id: medsec.js.security-decision-from-input
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      권한·역할을 요청 본문 값으로 정합니다(role·isAdmin 등). 클라이언트가 값을 조작해 권한을 올릴 수 있습니다. 인증 토큰·서버 DB 의 값으로 판단하세요.
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: if (<... $REQ.body.$F ...>) { ... }
+              - metavariable-regex: { metavariable: $REQ, regex: ^(req|request)$ }
+          - patterns:
+              - pattern-inside: function $M(..., @Body(...) $DTO, ...) { ... }
+              - pattern: if (<... $DTO.$F ...>) { ... }
+      - metavariable-regex:
+          metavariable: $F
+          regex: (?i)^(role|roles|isAdmin|admin|is_admin|permission|permissions|isStaff|authority|authorities|level|grade|isVerified|verified|userType)$
+    metadata:
+      medsec: { title: "보안 결정에 쓰인 클라이언트 입력값", mois: MOIS-I1-15, severity: medium, confidence: low, detection: assisted }
+      cwe: ["CWE-807"]

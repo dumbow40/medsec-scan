@@ -1,0 +1,88 @@
+# Ruby 핵심 규칙 (Rails 포함)
+rules:
+  - id: medsec.rb.sql-injection
+    languages: [ruby]
+    severity: ERROR
+    message: SQL 문에 문자열 보간(#{})을 씁니다. where("id = ?", id) 처럼 바인딩을 쓰세요.
+    pattern-either:
+      - pattern: $M.where("...#{$X}...")
+      - pattern: $M.find_by_sql("...#{$X}...")
+      - pattern: $C.execute("...#{$X}...")
+      - pattern: $M.order(params[$K])
+    metadata:
+      medsec: { title: "SQL 삽입", mois: MOIS-I1-01, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-89"]
+
+  - id: medsec.rb.os-command
+    languages: [ruby]
+    severity: ERROR
+    message: 문자열 보간으로 셸 명령을 실행합니다. system("cmd", 인자) 처럼 인자를 분리하세요.
+    pattern-either:
+      - pattern: system("...#{$X}...")
+      - pattern: exec("...#{$X}...")
+      - pattern: IO.popen("...#{$X}...", ...)
+      - pattern: Open3.capture2("...#{$X}...", ...)
+      - pattern: Open3.capture3("...#{$X}...", ...)
+    metadata:
+      medsec: { title: "운영체제 명령어 삽입", mois: MOIS-I1-05, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-78"]
+
+  - id: medsec.rb.unsafe-deserialization
+    languages: [ruby]
+    severity: ERROR
+    message: Marshal.load·YAML.load(unsafe) 는 임의 객체를 만듭니다. JSON 이나 YAML.safe_load 를 쓰세요.
+    pattern-either:
+      - pattern: Marshal.load(...)
+      - pattern: YAML.unsafe_load(...)
+      - pattern: Psych.unsafe_load(...)
+    metadata:
+      medsec: { title: "신뢰할 수 없는 데이터의 역직렬화", mois: MOIS-I5-05, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-502"]
+
+  - id: medsec.rb.weak-hash
+    languages: [ruby]
+    severity: WARNING
+    message: MD5·SHA1 은 취약합니다. SHA256 이상, 비밀번호에는 bcrypt 를 쓰세요.
+    pattern-either:
+      - pattern: Digest::MD5.$F(...)
+      - pattern: Digest::SHA1.$F(...)
+    metadata:
+      medsec: { title: "취약한 해시 알고리즘", mois: MOIS-I2-04, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-328"]
+
+  - id: medsec.rb.tls-verify-none
+    languages: [ruby]
+    severity: ERROR
+    message: VERIFY_NONE 은 인증서 검증을 끕니다. VERIFY_PEER 를 쓰세요.
+    pattern: OpenSSL::SSL::VERIFY_NONE
+    metadata:
+      medsec: { title: "부적절한 인증서 유효성 검증", mois: MOIS-I2-11, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-295"]
+
+  - id: medsec.rb.mass-assignment
+    languages: [ruby]
+    severity: ERROR
+    message: params.permit! 는 모든 필드를 허용합니다. 허용 필드를 permit(:a, :b) 로 나열하세요.
+    pattern: params.permit!
+    metadata:
+      medsec: { title: "대량 할당(모든 필드 허용)", mois: MOIS-I1-15, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-915"]
+
+  - id: medsec.rb.open-redirect
+    languages: [ruby]
+    severity: WARNING
+    message: |
+      요청 값으로 리다이렉트합니다. 허용 경로만 쓰거나 allow_other_host: false 를 유지하세요.
+    pattern: redirect_to params[$K]
+    metadata:
+      medsec: { title: "신뢰되지 않은 URL 로 자동 연결", mois: MOIS-I1-07, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-601"]
+
+  - id: medsec.rb.csrf-skip
+    languages: [ruby]
+    severity: INFO
+    message: CSRF 토큰 검증을 건너뜁니다. 쿠키 세션을 쓰는 동작이면 다시 켜세요.
+    pattern: skip_before_action :verify_authenticity_token
+    metadata:
+      medsec: { title: "CSRF 보호 해제", mois: MOIS-I1-11, severity: low, confidence: medium, detection: assisted }
+      cwe: ["CWE-352"]

@@ -1,0 +1,37 @@
+# Dart(Flutter) 핵심 규칙 — 분석 엔진의 Dart 지원 수준이 실험적이라 '진단 신뢰도 낮음'으로 표기된다
+rules:
+  - id: medsec.dart.bad-certificate-callback
+    languages: [dart]
+    severity: ERROR
+    message: badCertificateCallback 이 true 를 반환하면 모든 인증서를 신뢰합니다. 중간자 공격에 노출됩니다. 제거하세요.
+    pattern-regex: badCertificateCallback\s*=\s*\([^)]*\)\s*(=>\s*true|\{\s*return\s+true\s*;?\s*\})
+    metadata:
+      medsec: { title: "부적절한 인증서 유효성 검증", mois: MOIS-I2-11, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-295"]
+
+  - id: medsec.dart.sensitive-shared-prefs
+    languages: [dart]
+    severity: WARNING
+    message: 토큰·환자정보를 SharedPreferences 에 평문 저장합니다. flutter_secure_storage 를 쓰세요.
+    pattern-regex: \.setString\(\s*['"][^'"]*(?i:token|jwt|passw|secret|patient|session|auth)[^'"]*['"]
+    metadata:
+      medsec: { title: "앱 저장소에 중요정보 평문 저장", mois: MOIS-I2-05, severity: medium, confidence: medium, detection: assisted }
+      cwe: ["CWE-312"]
+
+  - id: medsec.dart.sql-concat
+    languages: [dart]
+    severity: ERROR
+    message: SQL 문을 문자열 결합·보간으로 만듭니다. rawQuery('... ?', [값]) 처럼 바인딩을 쓰세요.
+    pattern-regex: \.(rawQuery|rawInsert|rawUpdate|rawDelete|execute)\(\s*(['"][^'"]*(\$\{?\w+)[^'"]*['"]|['"][^'"]*['"]\s*\+)
+    metadata:
+      medsec: { title: "SQL 삽입", mois: MOIS-I1-01, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-89"]
+
+  - id: medsec.dart.hardcoded-secret
+    languages: [dart]
+    severity: ERROR
+    message: 비밀번호·키를 코드에 직접 썼습니다. 앱 바이너리에서 추출됩니다. 서버 발급·보안 저장소로 옮기세요.
+    pattern-regex: (?i)(const|final|var|String)\s+\w*(password|passwd|secret|apikey|api_key|accesskey|privatekey|token)\s*=\s*['"](?!changeme|example|test)[^'"]{6,}['"]
+    metadata:
+      medsec: { title: "하드코드된 중요정보", mois: MOIS-I2-06, severity: high, confidence: medium, detection: auto, mask: true }
+      cwe: ["CWE-798"]

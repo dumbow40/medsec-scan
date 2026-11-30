@@ -1,0 +1,15 @@
+# 진단 결과(취약점 상세 포함) — 저장소에 올리지 않음
+.medsec/
+# 개발용 동기화·배포 산출물
+.sync/
+dist/
+# Python 캐시
+__pycache__/
+*.pyc
+# 내부 개발 자료 — 공개 저장소에 올리지 않음(로컬에만 보관)
+/작업기록.md
+/CLAUDE.md
+/reference/
+/docs/
+# OS 파일
+.DS_Store

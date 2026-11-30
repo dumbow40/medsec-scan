@@ -1,0 +1,170 @@
+# JavaScript/TypeScript — 보안기능(행안부 I2): 암호·난수·인증서·전자서명
+rules:
+  - id: medsec.js.weak-hash
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      MD5·SHA-1 은 충돌 공격이 알려진 취약한 해시입니다. 무결성·서명 용도에는 SHA-256 이상을, 비밀번호 저장에는 bcrypt·argon2 를 쓰세요.
+    pattern-either:
+      - pattern: crypto.createHash("md5")
+      - pattern: crypto.createHash("sha1")
+      - pattern: createHash("md5")
+      - pattern: createHash("sha1")
+      - pattern: crypto.createHmac("md5", ...)
+    metadata:
+      medsec: { title: "취약한 해시 알고리즘(MD5·SHA-1)", mois: MOIS-I2-04, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-328"]
+
+  - id: medsec.js.weak-cipher
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      취약한 암호 알고리즘·운용모드(DES·3DES·RC4·ECB) 또는 IV 없는 createCipher 를 씁니다. AES-256-GCM 과 무작위 IV 를 쓰세요.
+    patterns:
+      - pattern-either:
+          - pattern: crypto.createCipher(...)
+          - pattern: createCipher(...)
+          - patterns:
+              - pattern-either:
+                  - pattern: crypto.createCipheriv("$ALG", ...)
+                  - pattern: createCipheriv("$ALG", ...)
+              - metavariable-regex:
+                  metavariable: $ALG
+                  regex: (?i)(.*(des|rc4|rc2|blowfish|bf-|-ecb).*|aes-?\d*)$
+    metadata:
+      medsec: { title: "취약한 암호 알고리즘·운용모드", mois: MOIS-I2-04, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-327"]
+
+  - id: medsec.js.short-rsa-key
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: RSA 키 길이가 2048비트 미만입니다. 2048비트 이상(권장 3072)으로 생성하세요.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              crypto.generateKeyPairSync("rsa", {..., modulusLength: $N, ...})
+          - pattern: |
+              crypto.generateKeyPair("rsa", {..., modulusLength: $N, ...}, ...)
+          - pattern: |
+              generateKeyPairSync("rsa", {..., modulusLength: $N, ...})
+      - metavariable-comparison:
+          metavariable: $N
+          comparison: $N < 2048
+    metadata:
+      medsec: { title: "충분하지 않은 키 길이", mois: MOIS-I2-07, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-326"]
+
+  - id: medsec.js.insecure-random
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Math.random() 은 예측 가능합니다. 토큰·인증번호·세션·솔트에는 crypto.randomBytes·crypto.randomUUID·crypto.getRandomValues 를 쓰세요.
+    patterns:
+      - pattern-either:
+          - pattern: $V = <... Math.random() ...>
+          - pattern: |
+              function $FN(...) { ... return <... Math.random() ...>; }
+          - pattern: |
+              { ..., $V: <... Math.random() ...>, ... }
+      - metavariable-regex:
+          metavariable: $V
+          regex: (?i).*(token|secret|passw|otp|nonce|salt|session|apikey|api_key|verif|reset|csrf|auth|code)
+    metadata:
+      medsec: { title: "적절하지 않은 난수(Math.random) 사용", mois: MOIS-I2-08, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-338"]
+
+  - id: medsec.js.insecure-random-fn
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      토큰·코드를 만드는 함수에서 Math.random() 을 씁니다. crypto.randomBytes·crypto.randomInt 를 쓰세요.
+    patterns:
+      - pattern-inside: |
+          function $FN(...) { ... }
+      - pattern: Math.random()
+      - metavariable-regex:
+          metavariable: $FN
+          regex: (?i)(.*(generate|make|create|issue|random|new|build)\w*(token|otp|code|secret|salt|nonce|password|pin|key)\w*|.*(token|otp|salt|nonce|secret))$
+    metadata:
+      medsec: { title: "적절하지 않은 난수(Math.random) 사용", mois: MOIS-I2-08, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-338"]
+
+  - id: medsec.js.password-unsalted-hash
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      비밀번호를 솔트 없는 일반 해시(SHA 계열)로 저장합니다. 레인보우 테이블로 복원될 수 있습니다. bcrypt·argon2·scrypt 를 쓰세요.
+    patterns:
+      - pattern-either:
+          - pattern: crypto.createHash($ALG).update($PW, ...)
+          - pattern: createHash($ALG).update($PW, ...)
+      - metavariable-regex:
+          metavariable: $PW
+          regex: (?i).*(passw|pwd)
+    metadata:
+      medsec: { title: "솔트 없이 일방향 해시로 비밀번호 저장", mois: MOIS-I2-14, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-759"]
+
+  - id: medsec.js.bcrypt-low-rounds
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: bcrypt 작업 계수(salt rounds)가 10 미만입니다. 12 이상을 권장합니다.
+    patterns:
+      - pattern-either:
+          - pattern: bcrypt.hash($P, $N, ...)
+          - pattern: bcrypt.hashSync($P, $N)
+          - pattern: bcrypt.genSalt($N, ...)
+          - pattern: bcrypt.genSaltSync($N)
+      - metavariable-comparison:
+          metavariable: $N
+          comparison: $N < 10
+    metadata:
+      medsec: { title: "비밀번호 해시 작업 계수 부족", mois: MOIS-I2-04, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-916"]
+
+  - id: medsec.js.tls-verification-disabled
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      TLS 인증서 검증을 끕니다. 중간자 공격으로 통신(환자정보·토큰)을 가로챌 수 있습니다. 사설 인증서는 ca 옵션으로 신뢰 목록에 추가하세요.
+    pattern-either:
+      - pattern: |
+          {..., rejectUnauthorized: false, ...}
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+      - pattern: process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"
+    metadata:
+      medsec: { title: "부적절한 인증서 유효성 검증(TLS 검증 해제)", mois: MOIS-I2-11, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-295"]
+
+  - id: medsec.js.jwt-verify-no-algorithms
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      jwt.verify 에 허용 알고리즘(algorithms)을 지정하지 않았습니다. 알고리즘 혼동 공격을 막도록 algorithms: ['RS256'] 처럼 명시하세요.
+    patterns:
+      - pattern-either:
+          - pattern: jwt.verify($T, $K)
+          - pattern: jwt.verify($T, $K, $CB)
+          - pattern: jsonwebtoken.verify($T, $K)
+      - pattern-not: |
+          jwt.verify($T, $K, {..., algorithms: $A, ...}, ...)
+      - pattern-not: |
+          jwt.verify($T, $K, {..., algorithms: $A, ...})
+    metadata:
+      medsec: { title: "부적절한 전자서명 확인(JWT 알고리즘 미지정)", mois: MOIS-I2-10, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-347"]
+
+  - id: medsec.js.jwt-none-or-decode
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      서명 검증 없이 JWT 를 해석(jwt.decode)하거나 'none' 알고리즘을 허용합니다. 인증 판단에는 반드시 jwt.verify 를 쓰세요.
+    pattern-either:
+      - pattern: jwt.decode(...)
+      - pattern: |
+          {..., algorithms: [..., "none", ...], ...}
+      - pattern: |
+          jwt.sign($P, $K, {..., algorithm: "none", ...})
+    metadata:
+      medsec: { title: "부적절한 전자서명 확인(JWT 미검증·none)", mois: MOIS-I2-10, severity: high, confidence: medium, detection: assisted }
+      cwe: ["CWE-347"]

@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: svelte
+name: "Svelte"
+languages: [javascript, typescript]
+aliases: [sveltekit, 스벨트]
+detect:
+  npm: [svelte, '@sveltejs/kit']
+rule_packs: [svelte]

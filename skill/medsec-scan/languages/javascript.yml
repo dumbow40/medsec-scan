@@ -1,0 +1,13 @@
+# 언어 프로필 — 이 파일 하나를 추가하면 새 언어를 지원한다.
+id: javascript
+name: "JavaScript"
+aliases: [js, node, nodejs, node.js, 자바스크립트, 노드]
+extensions: [.js, .jsx, .mjs, .cjs]
+rule_packs: [common, javascript]
+# 이 언어에서 '해당 없음'으로 판정하는 행안부 항목과 그 근거
+#   kisa-js-2022: KISA JavaScript 시큐어코딩 가이드(2022) 미수록 항목
+#   medsec-draft: medsec 초안(메모리 관리형 언어 특성) — KISA 언어별 가이드와 대조 필요
+na_items: [MOIS-I1-13, MOIS-I1-14, MOIS-I1-16, MOIS-I1-17, MOIS-I3-01, MOIS-I5-03, MOIS-I5-04, MOIS-I5-05, MOIS-I7-02]
+na_source: kisa-js-2022
+# 엔진 지원 수준이 낮은 언어는 low → 보고서에 '진단 신뢰도 낮음' 표기
+confidence: normal

@@ -1,0 +1,172 @@
+# NestJS 전용 규칙 (대상 앱 백엔드)
+rules:
+  - id: medsec.nestjs.missing-guard
+    languages: [typescript]
+    severity: WARNING
+    message: >-
+      컨트롤러 핸들러에 인증 가드(@UseGuards)가 없습니다. 전역 가드(APP_GUARD)를 쓰지 않는다면 인증 없이 호출됩니다.
+      공개 API 라면 @Public() 같은 명시적 표시를 두고, 그 외에는 클래스나 메서드에 가드를 붙이세요.
+    patterns:
+      - pattern-inside: |
+          @Controller(...)
+          class $C { ... }
+      - pattern-not-inside: |
+          @UseGuards(...)
+          class $C { ... }
+      - pattern: |
+          @$HTTP(...)
+          $M(...) { ... }
+      - metavariable-regex:
+          metavariable: $HTTP
+          regex: ^(Get|Post|Put|Patch|Delete|All)$
+      - pattern-not: |
+          @UseGuards(...)
+          $M(...) { ... }
+      - pattern-not: |
+          @Public(...)
+          $M(...) { ... }
+      - pattern-not: |
+          @SkipAuth(...)
+          $M(...) { ... }
+    metadata:
+      medsec: { title: "인증 가드 없는 API 핸들러", mois: MOIS-I2-01, severity: medium, confidence: medium, detection: assisted }
+      cwe: ["CWE-306"]
+
+  - id: medsec.nestjs.validation-pipe-no-whitelist
+    languages: [typescript]
+    severity: WARNING
+    message: >-
+      ValidationPipe 에 whitelist 가 없으면 DTO 에 정의하지 않은 필드(role, isAdmin 등)가 그대로 서비스까지 전달됩니다.
+      whitelist: true, forbidNonWhitelisted: true 를 설정하세요.
+    patterns:
+      - pattern-either:
+          - pattern: new ValidationPipe()
+          - pattern: new ValidationPipe({...})
+      - pattern-not: |
+          new ValidationPipe({..., whitelist: true, ...})
+    metadata:
+      medsec: { title: "DTO 화이트리스트 미적용(대량 할당 위험)", mois: MOIS-I1-15, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-915"]
+
+  - id: medsec.nestjs.jwt-hardcoded-secret
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      JWT 서명 키를 코드에 직접 썼습니다. 키를 아는 사람은 누구든 관리자 토큰을 위조할 수 있습니다. ConfigService·시크릿 매니저로 주입하세요.
+    pattern-either:
+      - pattern: |
+          JwtModule.register({..., secret: "...", ...})
+      - pattern: |
+          super({..., secretOrKey: "...", ...})
+      - pattern: |
+          $JWT.sign($P, {..., secret: "...", ...})
+      - pattern: |
+          $JWT.verify($T, {..., secret: "...", ...})
+    metadata:
+      medsec: { title: "JWT 서명 키 하드코딩", mois: MOIS-I2-06, severity: high, confidence: high, detection: auto, mask: true }
+      cwe: ["CWE-798"]
+
+  - id: medsec.nestjs.jwt-ignore-expiration
+    languages: [typescript]
+    severity: ERROR
+    message: |
+      만료된 JWT 도 통과시킵니다(ignoreExpiration: true). 탈취된 토큰이 영구히 쓰입니다. false 로 바꾸세요.
+    pattern: |
+      {..., ignoreExpiration: true, ...}
+    metadata:
+      medsec: { title: "JWT 만료 검증 해제", mois: MOIS-I2-10, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-613"]
+
+  - id: medsec.nestjs.upload-no-filter
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      파일 업로드에 형식 검사(fileFilter)가 없습니다. 욕창 이미지 업로드 경로로 실행 파일·HTML·SVG(스크립트 포함)가 올라올 수 있습니다.
+      MIME·매직바이트로 jpg/png 등만 허용하고 limits.fileSize 를 지정하세요(ParseFilePipe + FileTypeValidator 도 가능).
+    patterns:
+      - pattern-either:
+          - pattern: FileInterceptor($F)
+          - pattern: FilesInterceptor($F, ...)
+          - pattern: FileFieldsInterceptor($F)
+          - pattern: AnyFilesInterceptor()
+          - pattern: FileInterceptor($F, {...})
+      - pattern-not: |
+          FileInterceptor($F, {..., fileFilter: $X, ...})
+      - pattern-not: |
+          FilesInterceptor($F, $N, {..., fileFilter: $X, ...})
+    metadata:
+      medsec: { title: "위험한 형식 파일 업로드(형식 검사 없음)", mois: MOIS-I1-06, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-434"]
+
+  - id: medsec.nestjs.upload-no-size-limit
+    languages: [typescript]
+    severity: WARNING
+    message: 파일 업로드 크기 제한(limits.fileSize)이 없습니다. 대용량 업로드로 디스크·메모리가 고갈될 수 있습니다.
+    patterns:
+      - pattern-either:
+          - pattern: FileInterceptor($F)
+          - pattern: FileInterceptor($F, {...})
+          - pattern: FilesInterceptor($F, ...)
+      - pattern-not: |
+          FileInterceptor($F, {..., limits: {..., fileSize: $S, ...}, ...})
+      - pattern-not: |
+          FilesInterceptor($F, $N, {..., limits: {..., fileSize: $S, ...}, ...})
+    metadata:
+      medsec: { title: "업로드 크기 제한 없음", mois: MOIS-I1-06, severity: medium, confidence: medium, detection: auto }
+      cwe: ["CWE-400"]
+
+  - id: medsec.nestjs.swagger-always-on
+    languages: [typescript]
+    severity: INFO
+    message: >-
+      Swagger 문서가 조건 없이 열립니다. 운영 환경에서는 API 구조가 노출됩니다. NODE_ENV 조건이나 인증을 두세요.
+    patterns:
+      - pattern: SwaggerModule.setup(...)
+      - pattern-not-inside: |
+          if (...) { ... }
+    metadata:
+      medsec: { title: "운영 환경 Swagger 노출 가능성", ext: EXT-EXPOSURE, severity: low, confidence: medium, detection: assisted }
+      cwe: ["CWE-200"]
+
+  - id: medsec.nestjs.no-helmet
+    languages: [typescript]
+    severity: INFO
+    message: NestJS 앱 생성 후 helmet(보안 헤더) 적용이 보이지 않습니다. app.use(helmet()) 을 추가하세요.
+    patterns:
+      - pattern: $APP = await NestFactory.create(...)
+      - pattern-not-inside: |
+          $APP = await NestFactory.create(...);
+          ...
+          $APP.use(helmet(...));
+    metadata:
+      medsec: { title: "보안 헤더 미적용(helmet 없음)", ext: EXT-HEADERS, severity: low, confidence: low, detection: assisted }
+      cwe: ["CWE-693"]
+
+  - id: medsec.nestjs.login-no-throttle
+    languages: [typescript]
+    severity: WARNING
+    message: >-
+      로그인·인증번호 확인 핸들러에 시도 횟수 제한(@Throttle·ThrottlerGuard)이 보이지 않습니다. 무차별 대입 공격에 노출됩니다.
+      전역 ThrottlerGuard 를 쓴다면 무시해도 됩니다.
+    patterns:
+      - pattern: |
+          @Post(...)
+          $M(...) { ... }
+      - metavariable-regex:
+          metavariable: $M
+          regex: (?i)^(login|signin|sign_in|logIn|signIn|authenticate|auth|verify\w*|otp\w*|resetPassword|changePassword)$
+      - pattern-not: |
+          @Throttle(...)
+          $M(...) { ... }
+      - pattern-not: |
+          @UseGuards(..., ThrottlerGuard, ...)
+          $M(...) { ... }
+      - pattern-not-inside: |
+          @UseGuards(..., ThrottlerGuard, ...)
+          class $C { ... }
+      - pattern-not-inside: |
+          @Throttle(...)
+          class $C { ... }
+    metadata:
+      medsec: { title: "반복된 인증시도 제한 기능 부재", mois: MOIS-I2-16, severity: medium, confidence: low, detection: assisted }
+      cwe: ["CWE-307"]

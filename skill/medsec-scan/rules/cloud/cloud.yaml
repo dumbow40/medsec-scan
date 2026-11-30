@@ -1,0 +1,73 @@
+# 클라우드 객체 저장소 (환자 욕창 이미지 저장소) — AWS S3, Google Cloud Storage, Azure Blob
+rules:
+  - id: medsec.cloud.public-object-acl
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      저장 객체를 공개(public-read)로 올립니다. 환자 이미지 URL 을 아는 누구나 열람할 수 있습니다. ACL 을 빼고 버킷 퍼블릭 액세스 차단을 켠 뒤 짧은 presigned URL 로 제공하세요.
+    pattern-either:
+      - pattern: |
+          new PutObjectCommand({..., ACL: "public-read", ...})
+      - pattern: |
+          new PutObjectCommand({..., ACL: "public-read-write", ...})
+      - pattern: |
+          $S3.putObject({..., ACL: "public-read", ...}, ...)
+      - pattern: |
+          $S3.upload({..., ACL: "public-read", ...}, ...)
+      - pattern: |
+          {..., predefinedAcl: "publicRead", ...}
+      - pattern: $GCS.makePublic()
+      - pattern: |
+          $CC.create({..., access: "blob", ...})
+      - pattern: |
+          $CC.create({..., access: "container", ...})
+      - pattern: |
+          $CC.createIfNotExists({..., access: "blob", ...})
+      - pattern: $CC.setAccessPolicy("blob", ...)
+      - pattern: $CC.setAccessPolicy("container", ...)
+    metadata:
+      medsec: { title: "클라우드 저장소 공개 설정", mois: MOIS-I2-03, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-732"]
+
+  - id: medsec.cloud.long-presigned-url
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      서명 URL 유효시간이 1시간을 넘습니다. 유출된 링크로 환자 이미지가 오래 열람될 수 있습니다. 화면 표시용은 수 분 이내로 줄이세요.
+    patterns:
+      - pattern: |
+          getSignedUrl($C, $CMD, {..., expiresIn: $N, ...})
+      - metavariable-comparison:
+          metavariable: $N
+          comparison: $N > 3600
+    metadata:
+      medsec: { title: "장기 유효 presigned URL", mois: MOIS-I2-05, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-613"]
+
+  - id: medsec.cloud.py-public-acl
+    languages: [python]
+    severity: ERROR
+    message: 저장 객체를 공개로 설정합니다. ACL·public_access 를 빼고 짧은 presigned URL 로 제공하세요.
+    pattern-either:
+      - pattern: $C.put_object(..., ACL="public-read", ...)
+      - pattern: |
+          $C.upload_file(..., ExtraArgs={..., "ACL": "public-read", ...}, ...)
+      - pattern: $BLOB.make_public(...)
+      - pattern: $SVC.create_container(..., public_access="blob", ...)
+      - pattern: $SVC.create_container(..., public_access="container", ...)
+    metadata:
+      medsec: { title: "클라우드 저장소 공개 설정", mois: MOIS-I2-03, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-732"]
+
+  - id: medsec.cloud.py-long-presigned-url
+    languages: [python]
+    severity: WARNING
+    message: 서명 URL 유효시간이 1시간을 넘습니다. 수 분 이내로 줄이세요.
+    patterns:
+      - pattern: $C.generate_presigned_url(..., ExpiresIn=$N, ...)
+      - metavariable-comparison:
+          metavariable: $N
+          comparison: $N > 3600
+    metadata:
+      medsec: { title: "장기 유효 presigned URL", mois: MOIS-I2-05, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-613"]

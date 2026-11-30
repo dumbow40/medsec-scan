@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: angular
+name: "Angular"
+languages: [typescript]
+aliases: [angularjs, 앵귤러]
+detect:
+  npm: ['@angular/core']
+rule_packs: [angular]

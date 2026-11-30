@@ -1,0 +1,10 @@
+.git
+.sync
+.medsec
+dist
+reference
+tests
+docs
+**/__pycache__
+**/*.pyc
+**/.medsec

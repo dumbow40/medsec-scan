@@ -1,0 +1,36 @@
+# 식품의약품안전처 고시 제2025-30호 「디지털의료기기 전자적 침해행위 보안지침」
+# 제정·시행 2025.4.29. / 근거: 「디지털의료제품법」 제14조·제32조
+# 국가법령정보센터 원문 확인일: 2026-11-30
+#
+# summary 는 조문 내용을 요약한 것이며 원문이 아니다.
+# coverage: direct(직접 근거) | partial(일부 근거) | core(하네스 전체가 근거) | out(하네스 범위 외)
+# evidence: 이 조항에 대해 medsec-scan 보고서가 제시하는 근거의 출처(도메인·행안부 항목)
+
+title: "디지털의료기기 전자적 침해행위 보안지침"
+notice_no: "식품의약품안전처 고시 제2025-30호"
+enacted: "2025-04-29"
+checked: "2026-11-30"
+mapping_notice: "조항별 근거 연결은 medsec-scan 초안이며 식약처 공식 판단이 아닙니다. 하네스는 인허가 적합 여부를 판정하지 않습니다."
+
+articles:
+  - { art: "제2조",  title: "보안 활동의 문서화",        summary: "제조업자등은 보안 업무를 수행하고 문서화해야 함", coverage: partial, evidence: "진단·이행점검 보고서와 실행 매니페스트가 개발·검증 활동의 문서 기록이 됨" }
+  - { art: "제3조",  title: "물리적 보안",               summary: "운영 환경 물리적 위협 분석·대책, 접근 통제, 주요 시설 조치", coverage: out }
+  - { art: "제4조",  title: "보안 통신",                 summary: "네트워크 보안 설정, 이동식 매체 제한, 통신 구간 암호화", coverage: partial, evidence: "MOIS-I2-11(인증서 검증), MOIS-I2-05(평문 전송)" }
+  - { art: "제5조",  title: "권한 및 인증",              summary: "계정별 권한, 세션·쿠키 설정, 미승인 기기·원격 접속 제한", coverage: partial, evidence: "MOIS-I2-01·02·09·16, MOIS-I1-11, MOIS-I2-12, MOIS-I6-01" }
+  - { art: "제6조",  title: "기술적 보안",               summary: "기술적 위협 분석·대책, 개인정보 보호 조치", coverage: partial, evidence: "에러처리·코드오류·캡슐화 유형, IaC·컨테이너 설정 점검" }
+  - { art: "제7조",  title: "파일 및 입력 유효성",       summary: "업·다운로드 파일 무결성 검증, 실행 파일 업로드 방지, 입력값·버퍼 초과 검증", coverage: direct, evidence: "입력데이터 검증 및 표현 유형(MOIS-I1-*)" }
+  - { art: "제8조",  title: "데이터 보안",               summary: "DB 보안 관리, 개인정보 비식별화, 송수신 암호화, 권고 알고리즘 사용", coverage: partial, evidence: "MOIS-I2-04·05·07·08·13·14" }
+  - { art: "제9조",  title: "암호화 키 관리",            summary: "키와 암호화 데이터 분리, 키 유효기간, 키 보호 장치", coverage: partial, evidence: "시크릿 탐지, MOIS-I2-06(하드코드된 중요정보), MOIS-I2-07" }
+  - { art: "제10조", title: "유지 관리",                 summary: "업데이트 파일·연관 소프트웨어 안전성·무결성 검증, 복구 방안", coverage: partial, evidence: "SCA(구성요소 취약점), MOIS-I2-10·15" }
+  - { art: "제11조", title: "보안 모니터링 및 대응",     summary: "불필요한 인터페이스 비활성화, 모니터링, 백업·복구, 로그 관리", coverage: partial, evidence: "MOIS-I6-02(디버그 코드·민감정보 로깅), 운영 노출 설정" }
+  - { art: "제12조", title: "인공지능 보안",             summary: "AI 적용 기기: 데이터 공격, 학습 데이터 위변조, 모델 추출·회피 공격 대응", coverage: partial, evidence: "AI 보안 규칙팩(AI 의존성·모델 파일 감지 시): 모델 파일 무결성, 안전하지 않은 모델 적재, 추론 API 인증·사용량 제한, 원시 점수 노출, 환자 이미지 처리. 모델 내성(회피 공격)·학습 데이터 위변조 여부 검증은 범위 외" }
+  - { art: "제13조", title: "위험 관리 활동",            summary: "위협 모델링, 위험 평가, 통제 설계·구현·검증, 잔여 위험 평가", coverage: out }
+  - { art: "제14조", title: "개발 및 검증 활동",         summary: "보안 코딩 표준, 보안 설계, 보안·취약점 테스트, 테스트 도구 유효성 확인", coverage: core, evidence: "하네스 전체 진단 이력 + 도구 유효성 확인(validate) 결과" }
+  - { art: "제15조", title: "레거시 관리",               summary: "지원 종료 후 위험 최소화 설계, 종료 일정·방안 제공", coverage: partial, evidence: "지원 종료(EOL) 런타임 베이스 이미지 점검" }
+  - { art: "제16조", title: "소프트웨어 구성요소 명세서 관리", summary: "명세서를 취약점·침해 대응에 활용, 명세서 정보 보호", coverage: direct, evidence: "CycloneDX·SPDX SBOM" }
+  - { art: "제17조", title: "침해행위 대응 계획 등",     summary: "신고·조치·위험관리·대응팀·연속성·훈련을 포함한 계획", coverage: out }
+  - { art: "제18조", title: "침해행위 신고",             summary: "인지 즉시 식약처장·의료서비스제공자·사용자에게 알림", coverage: out }
+  - { art: "제19조", title: "사후 조치",                 summary: "원인 파악, 재발 방지 대책 수립·통보", coverage: out }
+  - { art: "제20조", title: "취약점 감시",               summary: "정기 모니터링·로그 분석 계획, 감시·공개·조치 절차 문서화", coverage: partial, evidence: "정기 SBOM 재점검(CI 스케줄) 결과" }
+  - { art: "제21조", title: "취약점 공개",               summary: "공개 시 상세·영향·대응 방안 준비, 공개 시점 협의", coverage: out }
+  - { art: "제22조", title: "취약점 조치",               summary: "패치·업데이트 조치 방안 마련, 조치 후 지속 모니터링", coverage: partial, evidence: "조치관리대장·이행점검 보고서" }

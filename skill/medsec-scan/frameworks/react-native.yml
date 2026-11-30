@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: react-native
+name: "React Native"
+languages: [javascript, typescript]
+aliases: [rn, expo, 리액트네이티브]
+detect:
+  npm: [react-native, expo]
+rule_packs: [mobile-web, react]

@@ -1,0 +1,64 @@
+# medsec-scan — GitHub Actions 템플릿
+# 사용법: 이 파일을 진단 대상 저장소의 .github/workflows/medsec-scan.yml 로 복사한다.
+#  - 진단 결과는 빌드를 막지 않는다(항상 성공). 결과는 Actions 아티팩트로만 보관된다(저장소 접근 권한자만 열람).
+#  - 이미지와 액션은 모두 digest·커밋 SHA 로 고정한다(태그 변조 공급망 공격 대비).
+#  - 릴리스 배포본(zip)의 이 파일에는 이미지 digest 가 채워져 있다. 직접 채울 때는 Releases 노트의 이미지 digest 를 쓴다.
+#  - 공개 저장소에서는 아티팩트도 외부에 보일 수 있으니 보관 위치를 따로 정한다.
+name: medsec-scan
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  schedule:
+    - cron: "17 18 * * 0"      # 매주 월요일 03:17(KST) — 코드 변경이 없어도 새 구성요소 취약점 재점검
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medsec-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MEDSEC_IMAGE: ghcr.io/dumbow40/medsec-scan@sha256:__MEDSEC_IMAGE_DIGEST__
+    steps:
+      - name: 소스 받기 (시크릿 이력 점검을 위해 전체 이력)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 보안 진단 (빌드 차단 없음)
+        continue-on-error: true
+        run: |
+          docker run --rm -e CI=true \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            "$MEDSEC_IMAGE" run || echo "::warning::medsec-scan 실행에 실패했습니다. 로그를 확인하세요."
+          RUN_ID="$(cat .medsec/LATEST 2>/dev/null || true)"
+          if [ -n "$RUN_ID" ]; then
+            python3 - "$RUN_ID" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          d = json.load(open(f".medsec/{sys.argv[1]}/findings.json", encoding="utf-8"))
+          s = d["summary"]; sev = s["by_severity"]
+          print(f"## medsec-scan {d['run_id']}")
+          print(f"- 발견 {s['total']}건 — 긴급 {sev['critical']} · 높음 {sev['high']} · 중간 {sev['medium']} · 낮음 {sev['low']}")
+          print(f"- 구성요소 {s.get('sca_packages', 0)}개에서 취약점 확인 · 출처: {d['sca_source']}")
+          print("- 행안부 69개 판정: " + " · ".join(f"{k} {v}" for k, v in s["mois_status"].items()))
+          print("- 상세: Artifacts 의 진단보고서.html / 조치관리대장.xlsx")
+          PY
+          fi
+
+      - name: 결과 보관 (Actions 아티팩트)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: medsec-${{ github.run_id }}
+          path: .medsec/
+          retention-days: 90
+          if-no-files-found: warn

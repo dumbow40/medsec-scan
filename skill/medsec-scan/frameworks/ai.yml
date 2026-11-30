@@ -1,0 +1,17 @@
+# AI 기능 프로필 (식약처 고시 제12조 대응, 설계서 §5.3)
+# 생성형·비전 API, 자체 모델 추론, 로컬 오픈웨이트 LLM 서버, 모델 파일 중 하나라도 감지되면 켠다.
+id: ai
+name: "AI 기능 (생성형·비전·로컬 LLM·모델 추론)"
+languages: []
+aliases: [llm, local-llm, 로컬llm, 로컬 llm, ai, 인공지능, vision, 비전]
+detect:
+  npm: [openai, "@anthropic-ai/sdk", "@google/generative-ai", "@google/genai", ai, langchain, "@langchain/core",
+        "@langchain/community", ollama, onnxruntime-node, onnxruntime-web, "@tensorflow/tfjs", "@tensorflow/tfjs-node",
+        "@huggingface/inference", "@huggingface/transformers", "@xenova/transformers", "@aws-sdk/client-rekognition",
+        llamaindex, node-llama-cpp]
+  pypi: [openai, anthropic, torch, tensorflow, onnxruntime, transformers, vllm, llama-cpp-python, ollama, langchain,
+         ultralytics, keras, huggingface-hub, timm, accelerate]
+  files: [Modelfile]
+  extensions: [.gguf, .onnx, .safetensors, .pt, .pth, .h5, .tflite, .ckpt]
+  compose_images: [ollama/ollama, vllm/vllm-openai, ghcr.io/ggml-org/llama.cpp, ghcr.io/huggingface/text-generation-inference]
+rule_packs: [ai]

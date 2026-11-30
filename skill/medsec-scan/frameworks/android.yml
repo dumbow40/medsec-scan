@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: android
+name: "Android"
+languages: [kotlin, java]
+aliases: [안드로이드]
+detect:
+  files: [AndroidManifest.xml]
+rule_packs: [kotlin]

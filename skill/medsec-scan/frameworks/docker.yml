@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: docker
+name: "Docker"
+languages: []
+aliases: [dockerfile, compose, docker-compose, 도커]
+detect:
+  files: [Dockerfile, docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml]
+rule_packs: []

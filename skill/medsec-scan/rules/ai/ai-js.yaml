@@ -1,0 +1,143 @@
+# AI 보안 규칙팩 — JavaScript/TypeScript (식약처 고시 제12조, OWASP LLM Top 10 2025, OWASP ML Top 10 2023)
+# 대상 앱: 욕창 이미지를 올리면 로컬 오픈웨이트 LLM 이 판정. 추론 서버 노출·compose 설정은 내장 점검(medsec.ai.*)이 담당.
+rules:
+  - id: medsec.ai.llm-output-unvalidated
+    languages: [javascript, typescript]
+    severity: ERROR
+    mode: taint
+    message: >-
+      LLM 응답을 검증 없이 코드 실행·HTML·SQL 에 씁니다(OWASP LLM05). 프롬프트 인젝션이나 모델 오작동으로 만들어진 값이 그대로 실행됩니다.
+      응답을 JSON 스키마로 검증하고, 화면에는 텍스트로만 출력하세요.
+    pattern-sources:
+      - patterns:
+          - pattern: await $C.$M(...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(chat|generate|create|createChatCompletion|generateContent|invoke|call|complete|completion|predict)$
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: eval($X)
+              - pattern: new Function(..., $X)
+              - pattern: exec($X, ...)
+              - pattern: execSync($X, ...)
+              - pattern: $EL.innerHTML = $X
+              - pattern: $DB.$queryRawUnsafe($X, ...)
+              - pattern: $DB.query($X, ...)
+              - pattern: |
+                  <$E dangerouslySetInnerHTML={{__html: $X}} />
+          - focus-metavariable: $X
+    metadata:
+      medsec: { title: "AI 출력값을 검증 없이 실행·렌더링", ext: EXT-AI-OUTPUT, severity: high, confidence: medium, detection: auto, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-1426"]
+
+  - id: medsec.ai.prompt-system-concat
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      시스템 프롬프트에 변수를 직접 이어 붙입니다(OWASP LLM01). 사용자·이미지 설명 등 외부 값이 들어가면 판정 지침을 덮어쓸 수 있습니다.
+      시스템 프롬프트는 고정하고, 외부 값은 user 메시지로 분리해 구분자로 감싸세요.
+    pattern-either:
+      - pattern: |
+          {..., role: "system", ..., content: `...${$X}...`, ...}
+      - pattern: |
+          {..., role: "system", ..., content: "..." + $X, ...}
+      - pattern: |
+          {..., system: `...${$X}...`, ...}
+    metadata:
+      medsec: { title: "프롬프트 인젝션 위험(시스템 프롬프트에 외부 값 결합)", ext: EXT-AI-PROMPT, severity: medium, confidence: medium, detection: assisted, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-1427"]
+
+  - id: medsec.ai.no-output-limit
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      LLM 호출에 출력 길이 제한(max_tokens·num_predict)이 없습니다(OWASP LLM10). 긴 응답 유도로 GPU 자원이 고갈될 수 있습니다. 상한과 타임아웃을 두세요.
+    patterns:
+      - pattern-either:
+          - pattern: $C.chat.completions.create({...})
+          - pattern: ollama.chat({...})
+          - pattern: ollama.generate({...})
+          - pattern: |
+              $O.chat({..., model: $MD, ...})
+      - pattern-not: |
+          $C.chat.completions.create({..., max_tokens: $N, ...})
+      - pattern-not: |
+          $C.chat.completions.create({..., max_completion_tokens: $N, ...})
+      - pattern-not: |
+          $O.$F({..., options: {..., num_predict: $N, ...}, ...})
+    metadata:
+      medsec: { title: "AI 추론 출력 길이 제한 없음", ext: EXT-AI-CONSUMPTION, severity: low, confidence: medium, detection: assisted, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-770"]
+
+  - id: medsec.ai.model-unpinned
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      모델을 태그 없이 또는 :latest 로 지정합니다. 같은 이름이라도 내용이 바뀌어 판정 결과가 달라질 수 있습니다(식약처 제12조 위변조, 추적성).
+      버전 태그로 고정하고 모델 digest 를 판정 기록에 함께 남기세요.
+    patterns:
+      - pattern: |
+          {..., model: "$M", ...}
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^([^:@/]+|[^@]*:latest)$
+      - pattern-inside: $O.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(chat|generate|pull|embed|embeddings|create)$
+    metadata:
+      medsec: { title: "AI 모델 버전 미고정", mois: MOIS-I2-15, severity: low, confidence: medium, detection: assisted, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-494"]
+
+  - id: medsec.ai.model-download-no-integrity
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      모델 파일을 URL 에서 내려받습니다. 해시(SHA-256)·서명 검증 없이 쓰면 위변조된 모델로 환자를 판정할 수 있습니다(식약처 제12조 위변조, OWASP ML06).
+      배포 시 받은 파일의 SHA-256 을 고정값과 비교하세요.
+    patterns:
+      - pattern-either:
+          - pattern: fetch("$URL", ...)
+          - pattern: axios.get("$URL", ...)
+          - pattern: axios("$URL", ...)
+          - pattern: https.get("$URL", ...)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: (?i).*\.(onnx|gguf|safetensors|pt|pth|bin|h5|tflite|ckpt)(\?.*)?$
+    metadata:
+      medsec: { title: "무결성 검사 없는 모델 다운로드", mois: MOIS-I2-15, severity: medium, confidence: medium, detection: assisted, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-494"]
+
+  - id: medsec.ai.raw-scores-exposed
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      추론 응답에 원시 점수(logits·확률 벡터·임베딩)를 그대로 내보냅니다. 반복 질의로 모델을 복제·역추론하는 데 쓰입니다(OWASP ML03·ML05, 식약처 제12조 모델 추출).
+      판정 등급·신뢰구간 등 필요한 값만 반환하세요.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              return {..., $K: $V, ...};
+          - pattern: |
+              $RES.json({..., $K: $V, ...})
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i)^(logits|probabilities|probs|raw_?scores|softmax|embedding|embeddings|all_?scores)$
+    metadata:
+      medsec: { title: "추론 원시 점수 노출(모델 추출 위험)", ext: EXT-EXPOSURE, severity: low, confidence: medium, detection: assisted, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-200"]
+
+  - id: medsec.ai.image-keep-metadata
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      이미지 처리 시 EXIF 메타데이터를 유지합니다. 환자 상처 사진의 촬영 위치(GPS)·기기·시간 정보가 저장·전송됩니다.
+      withMetadata/keepExif 를 빼고(sharp 는 기본 제거), 필요한 방향 정보만 rotate() 로 반영하세요.
+    pattern-either:
+      - pattern: $IMG.withMetadata(...)
+      - pattern: $IMG.keepExif(...)
+      - pattern: $IMG.keepMetadata(...)
+    metadata:
+      medsec: { title: "환자 이미지 EXIF(위치 등) 보존", mois: MOIS-I2-05, severity: medium, confidence: high, detection: auto, ai: true, mfds_extra: ["제8조", "제12조"] }
+      cwe: ["CWE-359"]

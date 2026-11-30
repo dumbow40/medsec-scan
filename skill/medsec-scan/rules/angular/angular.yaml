@@ -1,0 +1,16 @@
+# Angular — 기본 정제(sanitization)를 우회하는 API 점검
+rules:
+  - id: medsec.angular.bypass-sanitizer
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Angular 의 기본 XSS 방어(정제)를 끕니다. 외부·AI 응답 값이 들어가면 스크립트가 실행됩니다. 꼭 필요하면 DOMPurify 로 정제한 고정 값에만 쓰세요.
+    patterns:
+      - pattern: $S.$BYPASS($X)
+      - metavariable-regex:
+          metavariable: $BYPASS
+          regex: ^bypassSecurityTrust(Html|Script|Style|Url|ResourceUrl)$
+      - pattern-not: $S.$BYPASS("...")
+    metadata:
+      medsec: { title: "크로스사이트 스크립트(정제 우회)", mois: MOIS-I1-04, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-79"]

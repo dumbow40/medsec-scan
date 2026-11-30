@@ -1,0 +1,16 @@
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://medapp:medsec-fixture-pw@db:5432/medapp"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Patient {
+  id        Int      @id @default(autoincrement())
+  name      String
+  rrn       String
+  diagnosis String
+  createdAt DateTime @default(now())
+}

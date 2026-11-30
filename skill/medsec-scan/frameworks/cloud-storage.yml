@@ -1,0 +1,9 @@
+# 클라우드 객체 저장소 사용 — 환자 이미지 저장소 공개·암호화 점검
+id: cloud-storage
+name: "클라우드 객체 저장소 (S3·GCS·Azure Blob)"
+languages: []
+aliases: [s3, gcs, azure-blob, 클라우드저장소]
+detect:
+  npm: ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner", aws-sdk, "@google-cloud/storage", "@azure/storage-blob"]
+  pypi: [boto3, google-cloud-storage, azure-storage-blob]
+rule_packs: [cloud]

@@ -1,0 +1,8 @@
+# 프레임워크 프로필 — detect 조건 중 하나라도 맞으면 감지된다.
+id: aspnet
+name: "ASP.NET Core"
+languages: [csharp]
+aliases: [asp.net, aspnetcore, asp.net core]
+detect:
+  nuget: [Microsoft.AspNetCore, Microsoft.NET.Sdk.Web]
+rule_packs: [csharp]

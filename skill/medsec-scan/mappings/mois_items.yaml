@@ -1,0 +1,125 @@
+# 행정안전부 「소프트웨어 보안약점 기준」 69개 항목 (설계단계 20 + 구현단계 49)
+#
+# 근거
+#   - 「행정기관 및 공공기관 정보시스템 구축·운영 지침」 행정안전부고시 제2025-1호(2025.1.2. 시행)
+#     — 국가법령정보센터 확인일 2026-11-30 (조문 번호·별표 원문은 미확인, 설계서 §19-1)
+#   - KISA 「소프트웨어 개발보안 가이드」(2021.12.29), 「소프트웨어 보안약점 진단가이드」(2021.11.30)
+#   - KISA 「JavaScript 시큐어코딩 가이드」(2022) — 구현단계 40개 항목명 원문 대조
+#
+# 필드 설명
+#   name_src : kisa-js-2022(원문 대조 완료) | secondary(2차 자료로 확인) | unverified(원문 대조 필요)
+#   order_src: 순번 근거. unverified 인 경우 KISA 진단가이드(2021) 원문 대조 필요
+#   cwe      : medsec 초안 매핑 (KISA 가이드 기재 CWE와 대조 필요)
+#   mfds     : medsec 초안 매핑 — 식약처 고시 제2025-30호 조항 (식약처 공식 매핑 아님)
+#   owasp2025: OWASP Top 10:2025 코드 (top10.owasp.org 확인 2026-11-30)
+#   js_ts    : applicable | na  — JavaScript/TypeScript 프로필 적용 여부
+#              na 판단 근거: KISA JavaScript 시큐어코딩 가이드(2022)에 수록되지 않은 항목
+
+version: "2026-11-30"
+mapping_notice: "CWE·식약처 조항 연결은 medsec-scan 초안이며 KISA·식약처의 공식 매핑이 아닙니다."
+
+categories:
+  I1: { phase: implementation, name: "입력데이터 검증 및 표현", count: 17 }
+  I2: { phase: implementation, name: "보안기능", count: 16 }
+  I3: { phase: implementation, name: "시간 및 상태", count: 2 }
+  I4: { phase: implementation, name: "에러처리", count: 3 }
+  I5: { phase: implementation, name: "코드오류", count: 5 }
+  I6: { phase: implementation, name: "캡슐화", count: 4 }
+  I7: { phase: implementation, name: "API 오용", count: 2 }
+  D1: { phase: design, name: "입력데이터 검증 및 표현", count: 10 }
+  D2: { phase: design, name: "보안기능", count: 8 }
+  D3: { phase: design, name: "에러처리", count: 1 }
+  D4: { phase: design, name: "세션통제", count: 1 }
+
+na_reason_js: "KISA JavaScript 시큐어코딩 가이드(2022) 적용 대상 외 항목(메모리·저수준 언어 특성 등)"
+
+items:
+  # ───────────── 구현단계 I1 입력데이터 검증 및 표현 (17) ─────────────
+  - { id: MOIS-I1-01, num: "1-1",  name: "SQL 삽입",                                  cwe: [CWE-89],  owasp2025: [A05], mfds: ["제7조", "제8조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-02, num: "1-2",  name: "코드 삽입",                                  cwe: [CWE-94, CWE-95], owasp2025: [A05], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-03, num: "1-3",  name: "경로 조작 및 자원 삽입",                      cwe: [CWE-22, CWE-99], owasp2025: [A01], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-04, num: "1-4",  name: "크로스사이트 스크립트(XSS)",                  cwe: [CWE-79],  owasp2025: [A05], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-05, num: "1-5",  name: "운영체제 명령어 삽입",                        cwe: [CWE-78],  owasp2025: [A05], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-06, num: "1-6",  name: "위험한 형식 파일 업로드",                     cwe: [CWE-434], owasp2025: [A06], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-07, num: "1-7",  name: "신뢰되지 않은 URL주소로 자동접속 연결",       cwe: [CWE-601], owasp2025: [A01], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-08, num: "1-8",  name: "부적절한 XML 외부 개체 참조",                 cwe: [CWE-611], owasp2025: [A02], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-09, num: "1-9",  name: "XML 삽입",                                    cwe: [CWE-643], owasp2025: [A05], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-10, num: "1-10", name: "LDAP 삽입",                                   cwe: [CWE-90],  owasp2025: [A05], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-11, num: "1-11", name: "크로스사이트 요청 위조(CSRF)",                cwe: [CWE-352], owasp2025: [A01], mfds: ["제5조", "제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-12, num: "1-12", name: "서버사이드 요청 위조",                        cwe: [CWE-918], owasp2025: [A01], mfds: ["제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I1-13, num: "1-13", name: "HTTP 응답분할",                               cwe: [CWE-113], owasp2025: [A05], mfds: ["제7조"], js_ts: na, name_src: secondary, order_src: unverified }
+  - { id: MOIS-I1-14, num: "1-14", name: "정수형 오버플로우",                           cwe: [CWE-190], owasp2025: [A10], mfds: ["제7조"], js_ts: na, name_src: secondary, order_src: unverified }
+  - { id: MOIS-I1-15, num: "1-15", name: "보안기능 결정에 사용되는 부적절한 입력값",     cwe: [CWE-807, CWE-915], owasp2025: [A01, A06], mfds: ["제5조", "제7조"], js_ts: applicable, name_src: kisa-js-2022, order_src: unverified }
+  - { id: MOIS-I1-16, num: "1-16", name: "메모리 버퍼 오버플로우",                      cwe: [CWE-119], owasp2025: [A10], mfds: ["제7조"], js_ts: na, name_src: secondary, order_src: unverified }
+  - { id: MOIS-I1-17, num: "1-17", name: "포맷 스트링 삽입",                            cwe: [CWE-134], owasp2025: [A05], mfds: ["제7조"], js_ts: na, name_src: secondary, order_src: unverified }
+
+  # ───────────── 구현단계 I2 보안기능 (16) ─────────────
+  - { id: MOIS-I2-01, num: "2-1",  name: "적절한 인증 없는 중요 기능 허용",             cwe: [CWE-306], owasp2025: [A07], mfds: ["제5조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-02, num: "2-2",  name: "부적절한 인가",                               cwe: [CWE-285, CWE-639], owasp2025: [A01], mfds: ["제5조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-03, num: "2-3",  name: "중요한 자원에 대한 잘못된 권한 설정",         cwe: [CWE-732], owasp2025: [A01, A02], mfds: ["제5조", "제6조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-04, num: "2-4",  name: "취약한 암호화 알고리즘 사용",                 cwe: [CWE-327, CWE-328, CWE-916], owasp2025: [A04], mfds: ["제8조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-05, num: "2-5",  name: "암호화되지 않은 중요정보",                    cwe: [CWE-311, CWE-312, CWE-319, CWE-922], owasp2025: [A04], mfds: ["제8조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-06, num: "2-6",  name: "하드코드된 중요정보",                         cwe: [CWE-798, CWE-259, CWE-321], owasp2025: [A07, A04], mfds: ["제9조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-07, num: "2-7",  name: "충분하지 않은 키 길이 사용",                  cwe: [CWE-326], owasp2025: [A04], mfds: ["제8조", "제9조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-08, num: "2-8",  name: "적절하지 않은 난수 값 사용",                  cwe: [CWE-330, CWE-338], owasp2025: [A04], mfds: ["제8조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-09, num: "2-9",  name: "취약한 비밀번호 허용",                        cwe: [CWE-521], owasp2025: [A07], mfds: ["제5조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-10, num: "2-10", name: "부적절한 전자서명 확인",                      cwe: [CWE-347], owasp2025: [A08], mfds: ["제5조", "제10조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-11, num: "2-11", name: "부적절한 인증서 유효성 검증",                 cwe: [CWE-295], owasp2025: [A04], mfds: ["제4조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-12, num: "2-12", name: "사용자 하드디스크에 저장되는 쿠키를 통한 정보 노출", cwe: [CWE-539, CWE-614, CWE-1004], owasp2025: [A02], mfds: ["제5조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-13, num: "2-13", name: "주석문 안에 포함된 시스템 주요정보",           cwe: [CWE-615], owasp2025: [A02], mfds: ["제8조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-14, num: "2-14", name: "솔트 없이 일방향 해쉬 함수 사용",             cwe: [CWE-759], owasp2025: [A04], mfds: ["제8조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-15, num: "2-15", name: "무결성 검사 없는 코드 다운로드",              cwe: [CWE-494], owasp2025: [A08], mfds: ["제10조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I2-16, num: "2-16", name: "반복된 인증시도 제한 기능 부재",              cwe: [CWE-307], owasp2025: [A07], mfds: ["제5조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+
+  # ───────────── 구현단계 I3 시간 및 상태 (2) ─────────────
+  - { id: MOIS-I3-01, num: "3-1",  name: "경쟁조건: 검사시점과 사용시점(TOCTOU)",       cwe: [CWE-367], owasp2025: [A10], mfds: ["제6조"], js_ts: na, name_src: unverified, order_src: unverified }
+  - { id: MOIS-I3-02, num: "3-2",  name: "종료되지 않는 반복문 또는 재귀 함수",          cwe: [CWE-674, CWE-835], owasp2025: [A10], mfds: ["제6조"], js_ts: applicable, name_src: kisa-js-2022, order_src: unverified }
+
+  # ───────────── 구현단계 I4 에러처리 (3) ─────────────
+  - { id: MOIS-I4-01, num: "4-1",  name: "오류 메시지 정보노출",                        cwe: [CWE-209], owasp2025: [A10, A02], mfds: ["제6조", "제8조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I4-02, num: "4-2",  name: "오류상황 대응 부재",                          cwe: [CWE-390], owasp2025: [A10], mfds: ["제6조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I4-03, num: "4-3",  name: "부적절한 예외 처리",                          cwe: [CWE-754], owasp2025: [A10], mfds: ["제6조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+
+  # ───────────── 구현단계 I5 코드오류 (5) ─────────────
+  - { id: MOIS-I5-01, num: "5-1",  name: "Null Pointer 역참조",                         cwe: [CWE-476], owasp2025: [A10], mfds: ["제6조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I5-02, num: "5-2",  name: "부적절한 자원 해제",                          cwe: [CWE-404], owasp2025: [A10], mfds: ["제6조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I5-03, num: "5-3",  name: "해제된 자원 사용",                            cwe: [CWE-416], owasp2025: [A10], mfds: ["제6조"], js_ts: na, name_src: unverified, order_src: unverified }
+  - { id: MOIS-I5-04, num: "5-4",  name: "초기화되지 않은 변수 사용",                   cwe: [CWE-457], owasp2025: [A10], mfds: ["제6조"], js_ts: na, name_src: secondary, order_src: unverified }
+  - { id: MOIS-I5-05, num: "5-5",  name: "신뢰할 수 없는 데이터의 역직렬화",            cwe: [CWE-502], owasp2025: [A08], mfds: ["제7조"], js_ts: na, name_src: unverified, order_src: unverified }
+
+  # ───────────── 구현단계 I6 캡슐화 (4) ─────────────
+  - { id: MOIS-I6-01, num: "6-1",  name: "잘못된 세션에 의한 데이터 정보 노출",          cwe: [CWE-488], owasp2025: [A01], mfds: ["제5조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I6-02, num: "6-2",  name: "제거되지 않고 남은 디버그 코드",              cwe: [CWE-489, CWE-532, CWE-540], owasp2025: [A02], mfds: ["제6조", "제11조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I6-03, num: "6-3",  name: "Public 메소드로부터 반환된 Private 배열",     cwe: [CWE-495], owasp2025: [A06], mfds: ["제6조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I6-04, num: "6-4",  name: "Private 배열에 Public 데이터 할당",           cwe: [CWE-496], owasp2025: [A06], mfds: ["제6조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+
+  # ───────────── 구현단계 I7 API 오용 (2) ─────────────
+  - { id: MOIS-I7-01, num: "7-1",  name: "DNS lookup에 의존한 보안결정",                cwe: [CWE-350], owasp2025: [A07], mfds: ["제5조"], js_ts: applicable, name_src: kisa-js-2022, order_src: kisa-js-2022 }
+  - { id: MOIS-I7-02, num: "7-2",  name: "취약한 API 사용",                             cwe: [CWE-676], owasp2025: [A06], mfds: ["제6조"], js_ts: na, name_src: secondary, order_src: unverified }
+
+  # ───────────── 설계단계 D1 입력데이터 검증 및 표현 (10) ─────────────
+  # 설계단계 항목은 소스코드만으로 판정할 수 없어 '설계 보안 점검표'로 제공한다(설계서 §6.1).
+  - { id: MOIS-D1-01, num: "D1-1", name: "DBMS 조회 및 결과 검증",                       related: [MOIS-I1-01], checklist: "DB 질의에 쓰는 입력값의 검증(필터링·바인딩) 방법과 조회 결과 검증 방법을 설계했는가?", name_src: secondary }
+  - { id: MOIS-D1-02, num: "D1-2", name: "XML 조회 및 결과 검증",                        related: [MOIS-I1-08, MOIS-I1-09], checklist: "XML 질의(XPath 등) 입력값 필터링과 외부 개체 처리 정책을 설계했는가?", name_src: secondary }
+  - { id: MOIS-D1-03, num: "D1-3", name: "디렉토리 서비스 조회 및 결과 검증",            related: [MOIS-I1-10], checklist: "LDAP 등 디렉토리 질의 입력값 검증 방법을 설계했는가?", name_src: unverified }
+  - { id: MOIS-D1-04, num: "D1-4", name: "시스템 자원 접근 및 명령어 수행 입력값 검증",  related: [MOIS-I1-03, MOIS-I1-05], checklist: "파일 경로·OS 명령 실행에 쓰이는 입력값의 허용 목록과 검증 방법을 설계했는가?", name_src: unverified }
+  - { id: MOIS-D1-05, num: "D1-5", name: "웹 서비스 요청 및 결과 검증",                  related: [MOIS-I1-04, MOIS-I1-12], checklist: "웹 요청 입력값과 출력값의 검증·인코딩 방법을 설계했는가?", name_src: unverified }
+  - { id: MOIS-D1-06, num: "D1-6", name: "웹 기반 중요기능 수행 요청 유효성 검증",       related: [MOIS-I1-11], checklist: "중요 기능 요청에 CSRF 방어(토큰·SameSite 등)를 설계했는가?", name_src: unverified }
+  - { id: MOIS-D1-07, num: "D1-7", name: "HTTP 프로토콜 유효성 검증",                    related: [MOIS-I1-07, MOIS-I1-13], checklist: "리다이렉트 대상·응답 헤더에 대한 검증을 설계했는가?", name_src: unverified }
+  - { id: MOIS-D1-08, num: "D1-8", name: "허용된 범위내 메모리 접근",                    related: [MOIS-I1-16, MOIS-I1-17], checklist: "버퍼·메모리 접근 범위 검증을 설계했는가? (관리형 언어는 해당 없음 사유 기록)", name_src: unverified }
+  - { id: MOIS-D1-09, num: "D1-9", name: "보안기능 입력값 검증",                         related: [MOIS-I1-15], checklist: "인증·인가·권한 결정에 쓰는 값을 서버 측에서 관리·검증하도록 설계했는가?", name_src: secondary }
+  - { id: MOIS-D1-10, num: "D1-10", name: "업로드·다운로드 파일 검증",                   related: [MOIS-I1-06, MOIS-I2-15], checklist: "업로드 파일의 형식·크기·개수·실행권한 제한과 다운로드 파일 무결성 검증을 설계했는가?", name_src: secondary }
+
+  # ───────────── 설계단계 D2 보안기능 (8) ─────────────
+  - { id: MOIS-D2-01, num: "D2-1", name: "인증 대상 및 방식",                            related: [MOIS-I2-01], checklist: "인증이 필요한 기능·자원과 인증 방식(다중요소 포함)을 정의했는가?", name_src: unverified }
+  - { id: MOIS-D2-02, num: "D2-2", name: "인증 수행 제한",                               related: [MOIS-I2-16], checklist: "반복 인증 실패 시 잠금·지연 등 제한 정책을 설계했는가?", name_src: unverified }
+  - { id: MOIS-D2-03, num: "D2-3", name: "비밀번호 관리",                                related: [MOIS-I2-09, MOIS-I2-14], checklist: "비밀번호 복잡도·변경·저장(솔트+적응형 해시) 정책을 설계했는가?", name_src: unverified }
+  - { id: MOIS-D2-04, num: "D2-4", name: "중요자원 접근통제",                            related: [MOIS-I2-02, MOIS-I2-03], checklist: "역할·소유자 기반 접근통제와 최소 권한을 설계했는가?", name_src: unverified }
+  - { id: MOIS-D2-05, num: "D2-5", name: "암호키 관리",                                  related: [MOIS-I2-06, MOIS-I2-07], checklist: "암호키 생성·저장·교체·폐기와 데이터와의 분리를 설계했는가?", name_src: unverified }
+  - { id: MOIS-D2-06, num: "D2-6", name: "암호연산",                                     related: [MOIS-I2-04, MOIS-I2-08], checklist: "검증된 암호 알고리즘·키 길이·안전한 난수 사용을 설계했는가?", name_src: unverified }
+  - { id: MOIS-D2-07, num: "D2-7", name: "중요정보 저장",                                related: [MOIS-I2-05, MOIS-I2-12], checklist: "환자·개인정보 등 중요정보의 저장 시 암호화 대상과 방식을 정의했는가?", name_src: unverified }
+  - { id: MOIS-D2-08, num: "D2-8", name: "중요정보 전송",                                related: [MOIS-I2-05, MOIS-I2-11], checklist: "중요정보 전송 구간 암호화(TLS)와 인증서 검증을 설계했는가?", name_src: unverified }
+
+  # ───────────── 설계단계 D3 에러처리 (1) / D4 세션통제 (1) ─────────────
+  - { id: MOIS-D3-01, num: "D3-1", name: "예외처리",                                     related: [MOIS-I4-01, MOIS-I4-02, MOIS-I4-03], checklist: "오류 시 내부정보를 노출하지 않는 공통 예외처리 방식을 설계했는가?", name_src: secondary }
+  - { id: MOIS-D4-01, num: "D4-1", name: "세션통제",                                     related: [MOIS-I6-01, MOIS-I2-12], checklist: "세션 생성·만료·재발급, 쿠키 보안 속성, 동시 세션 정책을 설계했는가?", name_src: secondary }

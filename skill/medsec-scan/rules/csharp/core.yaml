@@ -1,0 +1,99 @@
+# C# 핵심 규칙 (ASP.NET Core)
+rules:
+  - id: medsec.cs.sql-injection
+    languages: [csharp]
+    severity: ERROR
+    message: SQL 문을 문자열 결합으로 만듭니다. SqlParameter 나 EF Core 의 FromSqlInterpolated·매개변수를 쓰세요.
+    pattern-either:
+      - pattern: new SqlCommand("..." + $X, ...)
+      - pattern: $CMD.CommandText = "..." + $X
+      - pattern: $DB.ExecuteSqlRaw("..." + $X, ...)
+      - pattern: $SET.FromSqlRaw("..." + $X, ...)
+    metadata:
+      medsec: { title: "SQL 삽입", mois: MOIS-I1-01, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-89"]
+
+  - id: medsec.cs.os-command
+    languages: [csharp]
+    severity: WARNING
+    message: 외부 값으로 프로세스를 실행합니다. 실행 파일을 고정하고 인자를 검증하세요.
+    patterns:
+      - pattern-either:
+          - pattern: Process.Start($X, ...)
+          - pattern: new ProcessStartInfo($X, ...)
+      - pattern-not: Process.Start("...", ...)
+      - pattern-not: new ProcessStartInfo("...", ...)
+    metadata:
+      medsec: { title: "운영체제 명령어 삽입", mois: MOIS-I1-05, severity: medium, confidence: low, detection: assisted }
+      cwe: ["CWE-78"]
+
+  - id: medsec.cs.weak-crypto
+    languages: [csharp]
+    severity: WARNING
+    message: MD5·SHA1·DES·3DES·RC2·ECB 모드는 취약합니다. SHA256·AES-GCM 을 쓰세요.
+    pattern-either:
+      - pattern: MD5.Create()
+      - pattern: SHA1.Create()
+      - pattern: new MD5CryptoServiceProvider()
+      - pattern: new SHA1CryptoServiceProvider()
+      - pattern: DES.Create()
+      - pattern: TripleDES.Create()
+      - pattern: RC2.Create()
+      - pattern: $A.Mode = CipherMode.ECB
+    metadata:
+      medsec: { title: "취약한 암호·해시 알고리즘", mois: MOIS-I2-04, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-327"]
+
+  - id: medsec.cs.unsafe-deserialization
+    languages: [csharp]
+    severity: ERROR
+    message: BinaryFormatter·TypeNameHandling 은 임의 코드 실행으로 이어질 수 있습니다. System.Text.Json 을 쓰세요.
+    pattern-either:
+      - pattern: new BinaryFormatter()
+      - pattern: TypeNameHandling.All
+      - pattern: TypeNameHandling.Auto
+      - pattern: TypeNameHandling.Objects
+    metadata:
+      medsec: { title: "신뢰할 수 없는 데이터의 역직렬화", mois: MOIS-I5-05, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-502"]
+
+  - id: medsec.cs.cert-validation-disabled
+    languages: [csharp]
+    severity: ERROR
+    message: 인증서 검증 콜백이 항상 true 를 반환합니다. 중간자 공격에 노출됩니다.
+    pattern-either:
+      - pattern: $H.ServerCertificateCustomValidationCallback = ($A, $B, $C, $D) => true
+      - pattern: ServicePointManager.ServerCertificateValidationCallback += ($A, $B, $C, $D) => true
+      - pattern: $H.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+    metadata:
+      medsec: { title: "부적절한 인증서 유효성 검증", mois: MOIS-I2-11, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-295"]
+
+  - id: medsec.cs.hardcoded-secret
+    languages: [csharp]
+    severity: ERROR
+    message: 비밀번호·키를 코드에 직접 썼습니다. User Secrets·Key Vault·환경변수로 옮기세요.
+    patterns:
+      - pattern-either:
+          - pattern: string $K = "$V";
+          - pattern: var $K = "$V";
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i)^(?!.*(label|field|name|hint|url|path|header|type)$).*(password|passwd|secret|apikey|api_key|accesskey|privatekey|token)$
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^(?!(?i:changeme|example|xxx+|test|password)$).{6,}$
+    metadata:
+      medsec: { title: "하드코드된 중요정보", mois: MOIS-I2-06, severity: high, confidence: medium, detection: auto, mask: true }
+      cwe: ["CWE-798"]
+
+  - id: medsec.cs.cors-any-origin
+    languages: [csharp]
+    severity: WARNING
+    message: 모든 출처를 허용하는 CORS 정책입니다. WithOrigins 로 허용 도메인을 지정하세요.
+    pattern-either:
+      - pattern: $P.AllowAnyOrigin()
+      - pattern: $P.SetIsOriginAllowed($X => true)
+    metadata:
+      medsec: { title: "모든 출처 허용(CORS)", ext: EXT-CORS, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-942"]

@@ -1,0 +1,58 @@
+# Prisma ORM 전용 규칙 (대상 앱 백엔드)
+# schema.prisma 파일 점검(하드코딩 URL, 환자정보 필드)은 내장 점검(medsec.prisma.*)이 담당한다.
+rules:
+  - id: medsec.prisma.raw-unsafe
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      $queryRawUnsafe/$executeRawUnsafe 에 문자열을 만들어 넘깁니다. SQL 삽입으로 환자 데이터를 조회·삭제할 수 있습니다.
+      태그드 템플릿 $queryRaw`... ${값}` 또는 $queryRawUnsafe('... $1', 값) 처럼 바인딩을 쓰세요.
+    patterns:
+      - pattern-either:
+          - pattern: $P.$queryRawUnsafe($Q, ...)
+          - pattern: $P.$executeRawUnsafe($Q, ...)
+      - pattern-not: $P.$queryRawUnsafe("...", ...)
+      - pattern-not: $P.$executeRawUnsafe("...", ...)
+    metadata:
+      medsec: { title: "SQL 삽입(Prisma 원시 질의)", mois: MOIS-I1-01, severity: high, confidence: high, detection: auto }
+      cwe: ["CWE-89"]
+
+  - id: medsec.prisma.raw-helper
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Prisma.raw() 는 값을 이스케이프하지 않습니다. 외부 입력을 넣지 말고 Prisma.sql 템플릿의 ${값} 바인딩을 쓰세요.
+    patterns:
+      - pattern: Prisma.raw($X)
+      - pattern-not: Prisma.raw("...")
+    metadata:
+      medsec: { title: "SQL 삽입(Prisma.raw)", mois: MOIS-I1-01, severity: high, confidence: medium, detection: auto }
+      cwe: ["CWE-89"]
+
+  - id: medsec.prisma.mass-assignment
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      요청 본문을 그대로 data 로 넘깁니다. 클라이언트가 role·ownerId 같은 필드를 끼워 넣어 권한·소유자를 바꿀 수 있습니다. 허용 필드만 골라 넘기세요.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $P.$MODEL.$OP({..., data: $REQ.body, ...})
+          - pattern: |
+              $P.$MODEL.$OP({..., data: {..., ...$REQ.body, ...}, ...})
+      - metavariable-regex:
+          metavariable: $OP
+          regex: ^(create|update|upsert|createMany|updateMany)$
+    metadata:
+      medsec: { title: "대량 할당(요청 본문을 그대로 저장)", mois: MOIS-I1-15, severity: medium, confidence: high, detection: auto }
+      cwe: ["CWE-915"]
+
+  - id: medsec.prisma.query-logging
+    languages: [typescript, javascript]
+    severity: INFO
+    message: >-
+      PrismaClient 가 모든 SQL 질의를 로그로 남깁니다. 운영 환경에서는 환자정보가 로그에 남을 수 있습니다. 환경별로 'warn','error' 만 남기세요.
+    pattern: |
+      new PrismaClient({..., log: [..., "query", ...], ...})
+    metadata:
+      medsec: { title: "SQL 질의 로그(민감정보 기록 가능)", ext: EXT-LOGGING, severity: low, confidence: medium, detection: assisted }
+      cwe: ["CWE-532"]

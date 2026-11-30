@@ -1,0 +1,37 @@
+# 보조 기준표 — 확인일과 출처를 함께 기록한다.
+
+owasp_top10_2025:
+  source: "https://top10.owasp.org/2025/ (확인 2026-11-30)"
+  items:
+    A01: "Broken Access Control (접근 통제 실패)"
+    A02: "Security Misconfiguration (보안 설정 오류)"
+    A03: "Software Supply Chain Failures (소프트웨어 공급망 실패)"
+    A04: "Cryptographic Failures (암호 체계 실패)"
+    A05: "Injection (인젝션)"
+    A06: "Insecure Design (안전하지 않은 설계)"
+    A07: "Authentication Failures (인증 실패)"
+    A08: "Software or Data Integrity Failures (소프트웨어 또는 데이터 무결성 실패)"
+    A09: "Security Logging and Alerting Failures (보안 로깅 및 알림 실패)"
+    A10: "Mishandling of Exceptional Conditions (부적절한 예외 처리)"
+
+# Node.js 지원 종료(EOL) 판정 — nodejs.org/about/releases 확인 2026-11-30
+#   EOL: v20 이하 전부, v23, v25 / LTS: v22, v24 / Current: v26
+node_eol:
+  source: "https://nodejs.org/about/releases/ (확인 2026-11-30)"
+  eol_majors_max: 21          # 21 이하 전부 EOL
+  eol_majors_extra: [23, 25]  # 홀수 버전 중 지원 종료
+  supported_majors: [22, 24, 26]
+
+# 행안부 항목에 대응하지 않는 '추가 탐지(행안부 외)' 분류
+extra_categories:
+  EXT-CORS:     { name: "과도한 CORS 허용",               cwe: [CWE-942], owasp2025: [A02], mfds: ["제4조", "제5조"] }
+  EXT-HEADERS:  { name: "보안 헤더 미적용",               cwe: [CWE-693], owasp2025: [A02], mfds: ["제6조"] }
+  EXT-EXPOSURE: { name: "운영 환경 내부정보·인터페이스 노출", cwe: [CWE-200], owasp2025: [A02], mfds: ["제11조"] }
+  EXT-LOGGING:  { name: "로그 내 민감정보",               cwe: [CWE-532], owasp2025: [A09], mfds: ["제8조", "제11조"] }
+  EXT-REDOS:    { name: "정규식 서비스 거부(ReDoS)",      cwe: [CWE-1333], owasp2025: [A10], mfds: ["제6조"] }
+  EXT-SCA:      { name: "취약한 오픈소스 구성요소",       cwe: [CWE-1395], owasp2025: [A03], mfds: ["제10조", "제16조"] }
+  EXT-CONTAINER: { name: "컨테이너·배포 설정 취약점",     cwe: [CWE-16], owasp2025: [A02], mfds: ["제6조", "제10조"] }
+  EXT-EOL:      { name: "지원 종료(EOL) 런타임 사용",     cwe: [CWE-1104], owasp2025: [A03], mfds: ["제10조", "제15조"] }
+  EXT-AI-OUTPUT:  { name: "AI 출력값 검증 없이 사용(LLM05)", cwe: [CWE-1426], owasp2025: [A05], mfds: ["제7조", "제12조"] }
+  EXT-AI-PROMPT:  { name: "프롬프트 인젝션 위험(LLM01)", cwe: [CWE-1427], owasp2025: [A05], mfds: ["제7조", "제12조"] }
+  EXT-AI-CONSUMPTION: { name: "AI 추론 자원 무제한 사용(LLM10)", cwe: [CWE-770], owasp2025: [A06], mfds: ["제11조", "제12조"] }

@@ -1,0 +1,12 @@
+# Svelte — {@html} 은 값을 정제 없이 렌더링한다
+rules:
+  - id: medsec.svelte.at-html
+    languages: [generic]
+    severity: WARNING
+    message: '{@html} 은 값을 HTML 로 그대로 렌더링합니다. 외부·AI 응답 값이면 XSS 가 됩니다. 일반 보간이나 DOMPurify 정제 후 사용하세요.'
+    pattern-regex: \{@html\s+[^}]+\}
+    paths:
+      include: ["*.svelte"]
+    metadata:
+      medsec: { title: "크로스사이트 스크립트({@html})", mois: MOIS-I1-04, severity: medium, confidence: medium, detection: assisted }
+      cwe: ["CWE-79"]

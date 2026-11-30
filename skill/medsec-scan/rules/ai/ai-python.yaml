@@ -1,0 +1,67 @@
+# AI 보안 규칙팩 — Python (모델 적재·Hugging Face·로컬 LLM 서버)
+rules:
+  - id: medsec.ai.py.trust-remote-code
+    languages: [python]
+    severity: ERROR
+    message: >-
+      trust_remote_code=True 는 모델 저장소에 있는 임의의 Python 코드를 서버에서 실행합니다(OWASP LLM03). 저장소가 바뀌거나 탈취되면 서버가 장악됩니다.
+      필요하면 revision 을 커밋 해시로 고정하고 코드를 검토한 뒤 내부 미러에서 받으세요.
+    pattern: $F(..., trust_remote_code=True, ...)
+    metadata:
+      medsec: { title: "원격 모델 코드 실행 허용(trust_remote_code)", mois: MOIS-I2-15, severity: high, confidence: high, detection: auto, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-494"]
+
+  - id: medsec.ai.py.hf-unpinned-revision
+    languages: [python]
+    severity: INFO
+    message: >-
+      Hugging Face 모델을 revision(커밋 해시) 없이 받습니다. 저장소가 갱신되면 다른 모델로 바뀝니다(식약처 제12조 위변조·추적성). revision="<커밋해시>" 로 고정하세요.
+    patterns:
+      - pattern-either:
+          - pattern: $M.from_pretrained($NAME, ...)
+          - pattern: hf_hub_download(...)
+          - pattern: snapshot_download(...)
+      - pattern-not: $M.from_pretrained($NAME, ..., revision=$R, ...)
+      - pattern-not: hf_hub_download(..., revision=$R, ...)
+      - pattern-not: snapshot_download(..., revision=$R, ...)
+    metadata:
+      medsec: { title: "AI 모델 revision 미고정", mois: MOIS-I2-15, severity: low, confidence: medium, detection: assisted, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-494"]
+
+  - id: medsec.ai.py.unsafe-model-load
+    languages: [python]
+    severity: ERROR
+    message: >-
+      pickle 기반으로 모델·데이터를 적재합니다. 변조된 파일을 읽으면 임의 코드가 실행됩니다(OWASP ML06). torch.load(..., weights_only=True) 를 쓰거나 safetensors 로 바꾸세요.
+    patterns:
+      - pattern-either:
+          - pattern: torch.load(...)
+          - pattern: pickle.load(...)
+          - pattern: pickle.loads(...)
+          - pattern: joblib.load(...)
+          - pattern: dill.load(...)
+      - pattern-not: torch.load(..., weights_only=True, ...)
+    metadata:
+      medsec: { title: "안전하지 않은 모델 적재(pickle)", mois: MOIS-I5-05, severity: high, confidence: high, detection: auto, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-502"]
+
+  - id: medsec.ai.py.llm-output-exec
+    languages: [python]
+    severity: ERROR
+    mode: taint
+    message: LLM 응답을 검증 없이 실행·질의에 씁니다(OWASP LLM05). 스키마 검증 후 허용된 동작만 수행하세요.
+    pattern-sources:
+      - patterns:
+          - pattern: $C.$M(...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(chat|generate|create|invoke|complete|completion)$
+    pattern-sinks:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: subprocess.$F(...)
+      - pattern: os.system(...)
+      - pattern: $CUR.execute(...)
+    metadata:
+      medsec: { title: "AI 출력값을 검증 없이 실행", ext: EXT-AI-OUTPUT, severity: high, confidence: medium, detection: auto, ai: true, mfds_extra: ["제12조"] }
+      cwe: ["CWE-1426"]
