@@ -4,6 +4,10 @@ validation/<규칙팩>/<규칙파일명>.<확장자> 시험 코드의 주석 표
   ruleid 표시: 다음 줄에서 탐지돼야 함 / ok 표시: 다음 줄에서 탐지되면 안 됨
 를 opengrep test 로 확인하고, 규칙별·행안부 항목별 결과를 기록한다.
 시험이 하나도 인식되지 않은 규칙파일은 '통과'로 보지 않는다.
+
+배포본에는 시험 코드(의도적으로 취약한 코드)를 넣지 않는다. 대신 배포 전에 수행한 시험 결과
+validation-report.json 을 함께 배포하고, 배포본에서 validate 를 실행하면 그 결과를 보여 주며
+현재 설치된 규칙이 시험한 규칙과 같은지(SHA-256)를 대조한다.
 """
 import glob
 import json
@@ -15,10 +19,43 @@ import yaml
 
 from .scanners.opengrep import rule_catalog
 from .tools import Tools
-from .util import RULES_DIR, VALIDATION_DIR, iso, run_cmd, sha256_tree, write_json
+from .util import RULES_DIR, SKILL_DIR, VALIDATION_DIR, iso, run_cmd, sha256_tree, write_json
+
+BUNDLED_REPORT = os.path.join(SKILL_DIR, "validation-report.json")
+
+
+def _show_bundled(args) -> int:
+    """배포본: 배포 전에 수행한 규칙 시험 결과를 보여 주고 현재 규칙과 해시를 대조한다."""
+    out_dir = os.path.abspath(args.output or os.path.join(os.getcwd(), ".medsec", "validate"))
+    if not os.path.isfile(BUNDLED_REPORT):
+        print("규칙 시험 결과(validation-report.json)가 배포본에 없습니다. 배포본을 다시 받으십시오.")
+        return 1
+    with open(BUNDLED_REPORT, encoding="utf-8") as f:
+        report = json.load(f)
+    current = sha256_tree(RULES_DIR, (".yaml",))
+    match = current == report.get("rules_sha256")
+    report.update({"source": "배포 전에 수행한 규칙 시험 결과(validation-report.json)",
+                   "viewed": iso(), "rules_sha256_installed": current, "rules_match": match})
+    write_json(os.path.join(out_dir, "validate-report.json"), report)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if match else 1
+    print("■ 도구 유효성 확인 — 배포 전에 수행한 규칙 시험 결과 (시험일 %s, opengrep %s)"
+          % (report.get("checked", "-"), report.get("opengrep", "-")))
+    print("  규칙 %s개 중 시험 통과 %s개 · 규칙파일 %s개 중 통과 %s개"
+          % (report.get("rule_count"), report.get("rules_passed"), report.get("rule_files"), report.get("rule_files_passed")))
+    if match:
+        print("  설치된 규칙 = 시험한 규칙 ✓ (SHA-256 %s…)" % current[:16])
+    else:
+        print("  ⚠ 설치된 규칙이 시험한 규칙과 다릅니다(규칙 파일이 바뀜). 배포본을 다시 받으십시오.")
+    print("  시험 코드(의도적으로 취약한 코드)는 배포본에 넣지 않습니다. 결과: %s"
+          % os.path.join(out_dir, "validate-report.json"))
+    return 0 if match else 1
 
 
 def run_validate(args) -> int:
+    if not os.path.isdir(VALIDATION_DIR):
+        return _show_bundled(args)
     tools = Tools()
     exe = tools.path("opengrep")
     if not exe:

@@ -13,3 +13,7 @@ __pycache__/
 /docs/
 # OS 파일
 .DS_Store
+# 개발용 시험(의도적으로 취약한 샘플 프로젝트·E2E) — 공개 저장소에 올리지 않음(로컬에만 보관)
+/tests/
+# 규칙 시험 코드(의도적으로 취약한 코드) — 배포본에 넣지 않음. 결과만 skill/medsec-scan/validation-report.json 으로 배포
+/skill/medsec-scan/validation/

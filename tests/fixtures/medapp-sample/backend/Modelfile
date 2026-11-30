@@ -1,2 +1,0 @@
-FROM hf.co/example/Qwen2.5-VL-7B-Instruct-abliterated-GGUF:Q4_K_M
-PARAMETER temperature 0.2

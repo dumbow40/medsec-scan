@@ -1,7 +1,0 @@
-medsec 규칙 시험 파일 — 가짜 키 블록(실제 키 아님)
-# ruleid: medsec.common.private-key
------BEGIN RSA PRIVATE KEY-----
-MIIEFAKEFAKEFAKEFAKE
------END RSA PRIVATE KEY-----
-# ok: medsec.common.private-key
------BEGIN PUBLIC KEY-----

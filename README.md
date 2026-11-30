@@ -16,11 +16,13 @@
 
 ## 빠른 시작 — 내 프로젝트에 설치하고 진단하기 (macOS · Linux · Windows WSL)
 
+> 처음 쓰시면 **[따라 하기(사용 설명서 0장)](skill/medsec-scan/README.md#0-처음-사용하는-분을-위한-따라-하기)** 를 보세요. 준비물 확인부터 제출까지 단계마다 확인할 내용이 있습니다.
+
 **준비물**: [Claude Code](https://claude.com/claude-code)(설치·로그인), `python3` 3.9 이상, `git`, `curl`
 
 **인터넷**: 도구 설치 때 `github.com`, 구성요소 취약점 조회에 `api.osv.dev` 를 씁니다. 막혀 있거나 인터넷이 전혀 없는 환경(폐쇄망)에서도 쓸 수 있습니다 → [사용 설명서 5장](skill/medsec-scan/README.md#5-인터넷-환경별-사용)
 
-> ⚠️ **이 저장소 전체를 프로젝트 안에 받지 마세요.** 프로젝트에는 `skill/medsec-scan` 폴더만 `.claude/skills/` 아래에 들어가야 합니다. 저장소 전체를 넣으면 Claude Code 가 스킬을 인식하지 못하고, 저장소에 든 **일부러 취약하게 만든 시험 코드**(`tests/`·`skill/medsec-scan/validation/`)까지 진단돼 보고서에 가짜 취약점이 섞입니다. 아래 명령은 이 규칙대로 설치합니다.
+> ⚠️ **이 저장소 전체를 프로젝트 안에 받지 마세요.** 프로젝트에는 `skill/medsec-scan` 폴더만 `.claude/skills/` 아래에 들어가야 합니다. 저장소 전체를 넣으면 Claude Code 가 진단 도구를 인식하지 못하고, 진단 도구 자체의 파일까지 프로젝트 소스와 함께 진단돼 보고서가 정확하지 않게 됩니다. 아래 명령은 이 규칙대로 설치합니다.
 
 ### ① 설치 — 진단할 프로젝트의 루트 폴더에서 아래를 그대로 붙여 넣기
 처음 설치와 업데이트 모두 같은 명령입니다.
@@ -59,6 +61,7 @@ bash .claude/skills/medsec-scan/bin/install-tools.sh
 | 인터넷이 막힌 곳 | `취약점 DB 받아줘` · `오프라인 DB 로 진단해줘` |
 
 **자세한 사용법**: [`skill/medsec-scan/README.md`](skill/medsec-scan/README.md)
+- 0장: 처음 사용하는 분을 위한 따라 하기
 - 1장: 받기·설치
 - 2장: 프롬프트 작성법
 - 3장: 명령줄 사용
@@ -67,36 +70,17 @@ bash .claude/skills/medsec-scan/bin/install-tools.sh
 - 6장: CI
 - 7장: 문제 해결
 
-### 먼저 샘플로 해 보기
-이 저장소의 `tests/fixtures/medapp-sample` 은 취약점을 일부러 넣은 가상의 프로젝트입니다(React+Vite 프론트 / NestJS+Prisma 백엔드, 가짜 비밀값). 이 폴더를 복사해 그대로 해 보면 결과물을 미리 확인할 수 있습니다.
-
-```bash
-rm -rf /tmp/medsec-scan && git clone --depth 1 https://github.com/dumbow40/medsec-scan.git /tmp/medsec-scan
-cp -R /tmp/medsec-scan/tests/fixtures/medapp-sample ~/medapp-sample && cd ~/medapp-sample
-mkdir -p .claude/skills && cp -R /tmp/medsec-scan/skill/medsec-scan .claude/skills/
-bash .claude/skills/medsec-scan/bin/install-tools.sh
-claude      # → "보안 진단해줘"
-```
-
 ---
 
 ## 저장소 구조
 ```
 skill/medsec-scan/     배포 대상 스킬 폴더 (프로젝트의 .claude/skills/medsec-scan 으로 복사)
-tests/                 가상 취약 샘플 프로젝트(medapp-sample)와 E2E 시험
+                       validation-report.json — 배포 전에 수행한 규칙 시험 결과(시험 코드는 배포하지 않음)
 docker/Dockerfile      CI 진단 이미지
 scripts/               배포본 생성(package.sh)·라이브러리 동봉·규칙 정리
 .github/workflows/     릴리스(태그 push 시 이미지·zip 게시), CodeQL(하네스 코드 정적 분석 — 시험용 취약 코드·샘플·동봉 라이브러리 제외)
 licenses/              번들 도구 라이선스 원문
 LICENSE, NOTICE        이 저장소의 라이선스(Apache-2.0)와 고지
-```
-
-## 개발·시험
-```bash
-bash skill/medsec-scan/bin/install-tools.sh
-bash skill/medsec-scan/bin/medsec-scan validate          # 규칙 단위 시험
-bash tests/e2e/run-e2e.sh /tmp/medsec-e2e                # 취약 샘플 E2E(기대 규칙 41개 대조)
-bash scripts/package.sh                                  # dist/ 배포본
 ```
 
 ## 문제·제안

@@ -1,0 +1,1288 @@
+{
+  "checked": "2026-11-30T23:57:18+09:00",
+  "opengrep": "2.1.0",
+  "rules_sha256": "92d561c12e7b355be13db1c3f85584f8be8db931aa0818445cb4268883ddfe23",
+  "rule_count": 142,
+  "rule_files": 25,
+  "rule_files_tested": 25,
+  "rule_files_passed": 25,
+  "rules_passed": 140,
+  "files": [
+    {
+      "pack": "ai",
+      "rule_file": "ai-js",
+      "status": "통과",
+      "rules": 7,
+      "checked": 7,
+      "detail": ""
+    },
+    {
+      "pack": "ai",
+      "rule_file": "ai-python",
+      "status": "통과",
+      "rules": 4,
+      "checked": 4,
+      "detail": ""
+    },
+    {
+      "pack": "angular",
+      "rule_file": "angular",
+      "status": "통과",
+      "rules": 1,
+      "checked": 1,
+      "detail": ""
+    },
+    {
+      "pack": "cloud",
+      "rule_file": "cloud",
+      "status": "통과",
+      "rules": 4,
+      "checked": 4,
+      "detail": ""
+    },
+    {
+      "pack": "common",
+      "rule_file": "common",
+      "status": "통과",
+      "rules": 1,
+      "checked": 1,
+      "detail": ""
+    },
+    {
+      "pack": "csharp",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 7,
+      "checked": 7,
+      "detail": ""
+    },
+    {
+      "pack": "dart",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 4,
+      "checked": 4,
+      "detail": ""
+    },
+    {
+      "pack": "go",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 6,
+      "checked": 6,
+      "detail": ""
+    },
+    {
+      "pack": "java",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 11,
+      "checked": 11,
+      "detail": ""
+    },
+    {
+      "pack": "javascript",
+      "rule_file": "crypto",
+      "status": "통과",
+      "rules": 10,
+      "checked": 10,
+      "detail": ""
+    },
+    {
+      "pack": "javascript",
+      "rule_file": "injection",
+      "status": "통과",
+      "rules": 14,
+      "checked": 14,
+      "detail": ""
+    },
+    {
+      "pack": "javascript",
+      "rule_file": "secrets",
+      "status": "통과",
+      "rules": 2,
+      "checked": 2,
+      "detail": ""
+    },
+    {
+      "pack": "javascript",
+      "rule_file": "web",
+      "status": "통과",
+      "rules": 9,
+      "checked": 9,
+      "detail": ""
+    },
+    {
+      "pack": "kotlin",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 7,
+      "checked": 7,
+      "detail": ""
+    },
+    {
+      "pack": "mobile-web",
+      "rule_file": "mobile",
+      "status": "통과",
+      "rules": 2,
+      "checked": 2,
+      "detail": ""
+    },
+    {
+      "pack": "nestjs",
+      "rule_file": "nestjs",
+      "status": "통과",
+      "rules": 9,
+      "checked": 9,
+      "detail": ""
+    },
+    {
+      "pack": "php",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 8,
+      "checked": 8,
+      "detail": ""
+    },
+    {
+      "pack": "prisma",
+      "rule_file": "prisma",
+      "status": "통과",
+      "rules": 4,
+      "checked": 4,
+      "detail": ""
+    },
+    {
+      "pack": "python",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 13,
+      "checked": 13,
+      "detail": ""
+    },
+    {
+      "pack": "react",
+      "rule_file": "react",
+      "status": "통과",
+      "rules": 3,
+      "checked": 3,
+      "detail": ""
+    },
+    {
+      "pack": "ruby",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 8,
+      "checked": 8,
+      "detail": ""
+    },
+    {
+      "pack": "svelte",
+      "rule_file": "svelte",
+      "status": "통과",
+      "rules": 1,
+      "checked": 1,
+      "detail": ""
+    },
+    {
+      "pack": "swift",
+      "rule_file": "core",
+      "status": "통과",
+      "rules": 3,
+      "checked": 3,
+      "detail": ""
+    },
+    {
+      "pack": "vite",
+      "rule_file": "vite",
+      "status": "통과",
+      "rules": 3,
+      "checked": 1,
+      "detail": ""
+    },
+    {
+      "pack": "vue",
+      "rule_file": "vue",
+      "status": "통과",
+      "rules": 1,
+      "checked": 1,
+      "detail": ""
+    }
+  ],
+  "rules": [
+    {
+      "rule": "medsec.ai.llm-output-unvalidated",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.prompt-system-concat",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.no-output-limit",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.model-unpinned",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.model-download-no-integrity",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.raw-scores-exposed",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.image-keep-metadata",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.py.trust-remote-code",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.py.hf-unpinned-revision",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.ai.py.unsafe-model-load",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.ai.py.llm-output-exec",
+      "pack": "ai",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.angular.bypass-sanitizer",
+      "pack": "angular",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cloud.public-object-acl",
+      "pack": "cloud",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cloud.long-presigned-url",
+      "pack": "cloud",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cloud.py-public-acl",
+      "pack": "cloud",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cloud.py-long-presigned-url",
+      "pack": "cloud",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.common.private-key",
+      "pack": "common",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cs.sql-injection",
+      "pack": "csharp",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cs.os-command",
+      "pack": "csharp",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cs.weak-crypto",
+      "pack": "csharp",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cs.unsafe-deserialization",
+      "pack": "csharp",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cs.cert-validation-disabled",
+      "pack": "csharp",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cs.hardcoded-secret",
+      "pack": "csharp",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.cs.cors-any-origin",
+      "pack": "csharp",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.dart.bad-certificate-callback",
+      "pack": "dart",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.dart.sensitive-shared-prefs",
+      "pack": "dart",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.dart.sql-concat",
+      "pack": "dart",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.dart.hardcoded-secret",
+      "pack": "dart",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.go.sql-injection",
+      "pack": "go",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.go.os-command",
+      "pack": "go",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.go.weak-crypto",
+      "pack": "go",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.go.tls-insecure-skip-verify",
+      "pack": "go",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.go.path-traversal",
+      "pack": "go",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.go.hardcoded-secret",
+      "pack": "go",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.sql-injection",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.os-command",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.weak-hash",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.weak-cipher",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.java.insecure-random",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.unsafe-deserialization",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.xxe",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.trust-all-certs",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.hardcoded-secret",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.spring-csrf-disabled",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.java.spring-cors-any",
+      "pack": "java",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.weak-hash",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.weak-cipher",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 3
+    },
+    {
+      "rule": "medsec.js.short-rsa-key",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.insecure-random",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.insecure-random-fn",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.password-unsalted-hash",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.bcrypt-low-rounds",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.tls-verification-disabled",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.jwt-verify-no-algorithms",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.jwt-none-or-decode",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.code-injection",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 3
+    },
+    {
+      "rule": "medsec.js.os-command-injection",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.spawn-shell",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.path-traversal",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.ssrf",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.open-redirect",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.reflected-xss",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.dom-xss",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.sql-injection",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.xxe",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.xpath-injection",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.ldap-injection",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.redos",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.security-decision-from-input",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.hardcoded-secret",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.secret-in-comment",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.cors-credentials-any-origin",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.cors-default-any-origin",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.cookie-insecure-flags",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.session-hardcoded-secret",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.error-stack-leak",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.empty-catch",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.debugger-statement",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.js.log-sensitive",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.js.express-no-helmet",
+      "pack": "javascript",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.kt.sql-injection",
+      "pack": "kotlin",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.kt.weak-hash",
+      "pack": "kotlin",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.kt.weak-cipher",
+      "pack": "kotlin",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.kt.android-sensitive-prefs",
+      "pack": "kotlin",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.kt.android-webview-js-bridge",
+      "pack": "kotlin",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.kt.trust-all-certs",
+      "pack": "kotlin",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.kt.hardcoded-secret",
+      "pack": "kotlin",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.mobile.webview-any-origin",
+      "pack": "mobile-web",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.mobile.webview-file-access",
+      "pack": "mobile-web",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.nestjs.missing-guard",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.nestjs.validation-pipe-no-whitelist",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.nestjs.jwt-hardcoded-secret",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.nestjs.jwt-ignore-expiration",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.nestjs.upload-no-filter",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.nestjs.upload-no-size-limit",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.nestjs.swagger-always-on",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.nestjs.no-helmet",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.nestjs.login-no-throttle",
+      "pack": "nestjs",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.php.sql-injection",
+      "pack": "php",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.php.os-command",
+      "pack": "php",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.php.code-injection",
+      "pack": "php",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.php.file-inclusion",
+      "pack": "php",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.php.unserialize",
+      "pack": "php",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.php.weak-hash",
+      "pack": "php",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.php.tls-verify-disabled",
+      "pack": "php",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.php.reflected-xss",
+      "pack": "php",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.prisma.raw-unsafe",
+      "pack": "prisma",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.prisma.raw-helper",
+      "pack": "prisma",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.prisma.mass-assignment",
+      "pack": "prisma",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.prisma.query-logging",
+      "pack": "prisma",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.sql-injection",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.py.os-command",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 2
+    },
+    {
+      "rule": "medsec.py.code-injection",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.unsafe-deserialization",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.weak-hash",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.weak-cipher",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.insecure-random",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.tls-verify-disabled",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.jwt-no-verify",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.hardcoded-secret",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.debug-enabled",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.xxe",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.py.cors-any-with-credentials",
+      "pack": "python",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.react.dangerously-set-inner-html",
+      "pack": "react",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.react.javascript-url",
+      "pack": "react",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.react.sensitive-web-storage",
+      "pack": "react",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.rb.sql-injection",
+      "pack": "ruby",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.rb.os-command",
+      "pack": "ruby",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.rb.unsafe-deserialization",
+      "pack": "ruby",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.rb.weak-hash",
+      "pack": "ruby",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.rb.tls-verify-none",
+      "pack": "ruby",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.rb.mass-assignment",
+      "pack": "ruby",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.rb.open-redirect",
+      "pack": "ruby",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.rb.csrf-skip",
+      "pack": "ruby",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.svelte.at-html",
+      "pack": "svelte",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.swift.sensitive-userdefaults",
+      "pack": "swift",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.swift.weak-hash",
+      "pack": "swift",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.swift.hardcoded-secret",
+      "pack": "swift",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.vite.secret-in-client-env",
+      "pack": "vite",
+      "status": "통과",
+      "expected_lines": 1
+    },
+    {
+      "rule": "medsec.vite.production-sourcemap",
+      "pack": "vite",
+      "status": "미시험(E2E 샘플로 확인)",
+      "expected_lines": 0
+    },
+    {
+      "rule": "medsec.vite.dev-server-exposed",
+      "pack": "vite",
+      "status": "미시험(E2E 샘플로 확인)",
+      "expected_lines": 0
+    },
+    {
+      "rule": "medsec.vue.v-html",
+      "pack": "vue",
+      "status": "통과",
+      "expected_lines": 1
+    }
+  ],
+  "rules_by_item": {
+    "EXT-AI-OUTPUT": [
+      "medsec.ai.llm-output-unvalidated",
+      "medsec.ai.py.llm-output-exec"
+    ],
+    "EXT-AI-PROMPT": [
+      "medsec.ai.prompt-system-concat"
+    ],
+    "EXT-AI-CONSUMPTION": [
+      "medsec.ai.no-output-limit"
+    ],
+    "MOIS-I2-15": [
+      "medsec.ai.model-unpinned",
+      "medsec.ai.model-download-no-integrity",
+      "medsec.ai.py.trust-remote-code",
+      "medsec.ai.py.hf-unpinned-revision"
+    ],
+    "EXT-EXPOSURE": [
+      "medsec.ai.raw-scores-exposed",
+      "medsec.nestjs.swagger-always-on",
+      "medsec.vite.dev-server-exposed"
+    ],
+    "MOIS-I2-05": [
+      "medsec.ai.image-keep-metadata",
+      "medsec.cloud.long-presigned-url",
+      "medsec.cloud.py-long-presigned-url",
+      "medsec.dart.sensitive-shared-prefs",
+      "medsec.kt.android-sensitive-prefs",
+      "medsec.react.sensitive-web-storage",
+      "medsec.swift.sensitive-userdefaults"
+    ],
+    "MOIS-I5-05": [
+      "medsec.ai.py.unsafe-model-load",
+      "medsec.cs.unsafe-deserialization",
+      "medsec.java.unsafe-deserialization",
+      "medsec.php.unserialize",
+      "medsec.py.unsafe-deserialization",
+      "medsec.rb.unsafe-deserialization"
+    ],
+    "MOIS-I1-04": [
+      "medsec.angular.bypass-sanitizer",
+      "medsec.js.reflected-xss",
+      "medsec.js.dom-xss",
+      "medsec.php.reflected-xss",
+      "medsec.react.dangerously-set-inner-html",
+      "medsec.react.javascript-url",
+      "medsec.svelte.at-html",
+      "medsec.vue.v-html"
+    ],
+    "MOIS-I2-03": [
+      "medsec.cloud.public-object-acl",
+      "medsec.cloud.py-public-acl",
+      "medsec.kt.android-webview-js-bridge",
+      "medsec.mobile.webview-file-access"
+    ],
+    "MOIS-I2-06": [
+      "medsec.common.private-key",
+      "medsec.cs.hardcoded-secret",
+      "medsec.dart.hardcoded-secret",
+      "medsec.go.hardcoded-secret",
+      "medsec.java.hardcoded-secret",
+      "medsec.js.hardcoded-secret",
+      "medsec.js.session-hardcoded-secret",
+      "medsec.kt.hardcoded-secret",
+      "medsec.nestjs.jwt-hardcoded-secret",
+      "medsec.py.hardcoded-secret",
+      "medsec.swift.hardcoded-secret",
+      "medsec.vite.secret-in-client-env"
+    ],
+    "MOIS-I1-01": [
+      "medsec.cs.sql-injection",
+      "medsec.dart.sql-concat",
+      "medsec.go.sql-injection",
+      "medsec.java.sql-injection",
+      "medsec.js.sql-injection",
+      "medsec.kt.sql-injection",
+      "medsec.php.sql-injection",
+      "medsec.prisma.raw-unsafe",
+      "medsec.prisma.raw-helper",
+      "medsec.py.sql-injection",
+      "medsec.rb.sql-injection"
+    ],
+    "MOIS-I1-05": [
+      "medsec.cs.os-command",
+      "medsec.go.os-command",
+      "medsec.java.os-command",
+      "medsec.js.os-command-injection",
+      "medsec.js.spawn-shell",
+      "medsec.php.os-command",
+      "medsec.py.os-command",
+      "medsec.rb.os-command"
+    ],
+    "MOIS-I2-04": [
+      "medsec.cs.weak-crypto",
+      "medsec.go.weak-crypto",
+      "medsec.java.weak-hash",
+      "medsec.java.weak-cipher",
+      "medsec.js.weak-hash",
+      "medsec.js.weak-cipher",
+      "medsec.js.bcrypt-low-rounds",
+      "medsec.kt.weak-hash",
+      "medsec.kt.weak-cipher",
+      "medsec.php.weak-hash",
+      "medsec.py.weak-hash",
+      "medsec.py.weak-cipher",
+      "medsec.rb.weak-hash",
+      "medsec.swift.weak-hash"
+    ],
+    "MOIS-I2-11": [
+      "medsec.cs.cert-validation-disabled",
+      "medsec.dart.bad-certificate-callback",
+      "medsec.go.tls-insecure-skip-verify",
+      "medsec.java.trust-all-certs",
+      "medsec.js.tls-verification-disabled",
+      "medsec.kt.trust-all-certs",
+      "medsec.php.tls-verify-disabled",
+      "medsec.py.tls-verify-disabled",
+      "medsec.rb.tls-verify-none"
+    ],
+    "EXT-CORS": [
+      "medsec.cs.cors-any-origin",
+      "medsec.java.spring-cors-any",
+      "medsec.js.cors-credentials-any-origin",
+      "medsec.js.cors-default-any-origin",
+      "medsec.py.cors-any-with-credentials"
+    ],
+    "MOIS-I1-03": [
+      "medsec.go.path-traversal",
+      "medsec.js.path-traversal",
+      "medsec.php.file-inclusion"
+    ],
+    "MOIS-I2-08": [
+      "medsec.java.insecure-random",
+      "medsec.js.insecure-random",
+      "medsec.js.insecure-random-fn",
+      "medsec.py.insecure-random"
+    ],
+    "MOIS-I1-08": [
+      "medsec.java.xxe",
+      "medsec.js.xxe",
+      "medsec.py.xxe"
+    ],
+    "MOIS-I1-11": [
+      "medsec.java.spring-csrf-disabled",
+      "medsec.rb.csrf-skip"
+    ],
+    "MOIS-I2-07": [
+      "medsec.js.short-rsa-key"
+    ],
+    "MOIS-I2-14": [
+      "medsec.js.password-unsalted-hash"
+    ],
+    "MOIS-I2-10": [
+      "medsec.js.jwt-verify-no-algorithms",
+      "medsec.js.jwt-none-or-decode",
+      "medsec.nestjs.jwt-ignore-expiration",
+      "medsec.py.jwt-no-verify"
+    ],
+    "MOIS-I1-02": [
+      "medsec.js.code-injection",
+      "medsec.php.code-injection",
+      "medsec.py.code-injection"
+    ],
+    "MOIS-I1-12": [
+      "medsec.js.ssrf"
+    ],
+    "MOIS-I1-07": [
+      "medsec.js.open-redirect",
+      "medsec.mobile.webview-any-origin",
+      "medsec.rb.open-redirect"
+    ],
+    "MOIS-I1-09": [
+      "medsec.js.xpath-injection"
+    ],
+    "MOIS-I1-10": [
+      "medsec.js.ldap-injection"
+    ],
+    "EXT-REDOS": [
+      "medsec.js.redos"
+    ],
+    "MOIS-I1-15": [
+      "medsec.js.security-decision-from-input",
+      "medsec.nestjs.validation-pipe-no-whitelist",
+      "medsec.prisma.mass-assignment",
+      "medsec.rb.mass-assignment"
+    ],
+    "MOIS-I2-13": [
+      "medsec.js.secret-in-comment"
+    ],
+    "MOIS-I2-12": [
+      "medsec.js.cookie-insecure-flags"
+    ],
+    "MOIS-I4-01": [
+      "medsec.js.error-stack-leak"
+    ],
+    "MOIS-I4-02": [
+      "medsec.js.empty-catch"
+    ],
+    "MOIS-I6-02": [
+      "medsec.js.debugger-statement",
+      "medsec.js.log-sensitive",
+      "medsec.py.debug-enabled",
+      "medsec.vite.production-sourcemap"
+    ],
+    "EXT-HEADERS": [
+      "medsec.js.express-no-helmet",
+      "medsec.nestjs.no-helmet"
+    ],
+    "MOIS-I2-01": [
+      "medsec.nestjs.missing-guard"
+    ],
+    "MOIS-I1-06": [
+      "medsec.nestjs.upload-no-filter",
+      "medsec.nestjs.upload-no-size-limit"
+    ],
+    "MOIS-I2-16": [
+      "medsec.nestjs.login-no-throttle"
+    ],
+    "EXT-LOGGING": [
+      "medsec.prisma.query-logging"
+    ]
+  }
+}
