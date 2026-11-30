@@ -1,0 +1,10 @@
+# CodeQL 고급 설정 — 하네스 자체 코드만 분석한다.
+# 제외 이유:
+#  - skill/medsec-scan/validation/ : 규칙 시험용으로 일부러 취약하게 쓴 코드(여러 언어)
+#  - tests/                        : 의도적으로 취약한 샘플 프로젝트(medapp-sample)와 E2E 시험
+#  - skill/medsec-scan/engine/_vendor/ : 동봉한 외부 라이브러리(PyYAML·openpyxl) — 이 저장소 코드가 아님
+name: medsec-scan CodeQL
+paths-ignore:
+  - skill/medsec-scan/validation/**
+  - tests/**
+  - skill/medsec-scan/engine/_vendor/**

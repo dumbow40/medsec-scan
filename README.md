@@ -82,7 +82,7 @@ skill/medsec-scan/     배포 대상 스킬 폴더 (프로젝트의 .claude/skil
 tests/                 가상 취약 샘플 프로젝트(medapp-sample)와 E2E 시험
 docker/Dockerfile      CI 진단 이미지
 scripts/               배포본 생성(package.sh)·라이브러리 동봉·규칙 정리
-.github/workflows/     릴리스(태그 push 시 이미지·zip 게시)
+.github/workflows/     릴리스(태그 push 시 이미지·zip 게시), CodeQL(하네스 코드 정적 분석 — 시험용 취약 코드·샘플·동봉 라이브러리 제외)
 licenses/              번들 도구 라이선스 원문
 LICENSE, NOTICE        이 저장소의 라이선스(Apache-2.0)와 고지
 ```
