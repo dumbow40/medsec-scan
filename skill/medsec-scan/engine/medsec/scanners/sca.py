@@ -133,12 +133,30 @@ def _osv(ctx, lockfiles: List[str]) -> Tuple[List[dict], str]:
             groups = {tuple(g.get("ids") or []): g for g in pkg.get("groups") or []}
             for v in pkg.get("vulnerabilities") or []:
                 sev = _osv_severity(v, groups)
-                fixed = sorted({e.get("fixed") for a in v.get("affected") or [] for r in a.get("ranges") or []
-                                for e in r.get("events") or [] if e.get("fixed")})
+                fixed = _osv_fixed(v, p)
                 findings.append(_sca_finding(ctx, "osv-scanner", v.get("id"), p.get("name"), p.get("version"),
                                              p.get("ecosystem"), v.get("summary") or v.get("details", "")[:200],
                                              sev, src, fixed, v.get("aliases") or [], (v.get("database_specific") or {}).get("cwe_ids") or []))
     return findings, ctx.osv_db_label if offline_db else "OSV(api.osv.dev)"
+
+
+def _osv_pkg_key(p: dict) -> Tuple[str, str]:
+    """생태계('Debian:12' 는 'Debian')와 이름. PyPI 는 이름의 대소문자와 -·_·. 을 구분하지 않는다(PEP 503)."""
+    eco, name = str(p.get("ecosystem") or "").split(":")[0], str(p.get("name") or "")
+    return eco, (re.sub(r"[-_.]+", "-", name).lower() if eco == "PyPI" else name)
+
+
+def _osv_fixed(v: dict, p: dict) -> List[str]:
+    """권고문의 affected 중 이 패키지의 항목에서만 수정 버전을 모은다.
+
+    권고문 하나에는 같은 취약점을 공유하는 다른 패키지도 함께 실리고 수정 버전은 패키지마다 다르다
+    (예: GHSA-p8p7-x288-28g6 의 3.0.0 은 @cypress/request 의 수정 버전이고 request 에는 없다).
+    이름이 맞는 항목이 하나도 없으면 표기 차이로 보고 전체를 쓴다.
+    """
+    affected = v.get("affected") or []
+    own = [a for a in affected if _osv_pkg_key(a.get("package") or {}) == _osv_pkg_key(p)]
+    return sorted({e.get("fixed") for a in (own or affected) for r in a.get("ranges") or []
+                   for e in r.get("events") or [] if e.get("fixed")})
 
 
 def _osv_severity(v, groups) -> str:
